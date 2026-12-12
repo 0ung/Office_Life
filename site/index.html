@@ -121,10 +121,10 @@ function act(k){
  if(Math.random()<.4){const ok=EV.map((e,i)=>i).filter(i=>(EV[i][3]||0)<=s.rk&&i!==s.le);s.ev=s.le=P(ok);s.ph='event';return}
  nxt()}
 function nxt(){if(s.m===4)review();else{s.m++;s.ph='play'}}
-function auto(){let n=0;while(s.ph==='play'&&n<4){if(s.hp<30||s.st>70){L('상태가 위험해서 자동 진행을 멈췄어요');break}act(s.last||0);n++}}
+function auto(){let n=0;while(s.ph==='play'&&n<4){if(s.hp<30||s.st>70){L('상태가 위험해서 자동 진행을 멈췄어요');break}act(s.last||0);n++;if(s.hit==='★ 전설의 프로젝트')break}}
 function pick(i){const e=EV[s.ev],c=e[2][i],b=snap(),g=c[3]!==undefined;let ok=1;
  if(g)ok=Math.random()<c[3]-(c[4]&&has('발표 공포증')?.35:0);
- ap(ok?c[1]:c[2]);L(s.m+'월 · '+e[0]+' → '+c[0]+(g?(ok?' (성공)':' (실패)'):'')+' / '+dif(b));
+ ap(ok?c[1]:c[2]);L(s.m+'분기 · '+e[0]+' → '+c[0]+(g?(ok?' (성공)':' (실패)'):'')+' / '+dif(b));
  if(s.hp<=0||s.st>=100)return fin('burn');nxt()}
 function review(){const sc=cl(Math.round(s.perf*.7+s.boss*.25+s.pro*.15)),g=sc>=85?0:sc>=70?1:sc>=55?2:sc>=40?3:4;let pm=false;s.yr++;
  const chance=s.rk<10&&s.yr>=REQ[s.rk]&&sc>=50?cl(sc-s.rk*4+Math.floor(s.pol/5),10,95):0
@@ -184,7 +184,7 @@ create(){const c=s.ch;H('새로운 인생','입사 지원서',c.sc+' · '+c.mj+'
 offers,offers2:offers,
 search(){H('실직 · '+s.reason,s.gap+1+'분기째 구직 중','매 분기 생활비 390만 원. 불합격 후 자산이 음수가 되면 종료됩니다. 60세 전에 다시 취업하세요.')
  plans.forEach((t,i)=>B(t,i===3?'지출 90만 · 전문성 훈련':'합격 확률 '+odds(i)+'%',()=>search(i)))},
-play(){H(job().name+' · '+job().tip,seasons[s.m-1],['자기계발 시 전문성 +3','업무 집중 시 성과 +4','이직 준비 +10 추가','이번 선택 후 승진과 고용 여부가 결정돼요.'][s.m-1]+' · 체력 0 또는 스트레스 100이면 종료');AC.forEach((a,k)=>B(a[0],job().action===k?'직무 보너스 · '+['전문성','성과','호감'][s.ch.role||0]:a[1],()=>act(k)));B('연말까지 자동 진행','지난 선택을 반복해요 · 이벤트에서 멈춤',auto,'primary')},
+play(){H(job().name+' · '+job().tip,seasons[s.m-1],['자기계발 시 전문성 +3','업무 집중 시 성과 +4','이직 준비 +10 추가','이번 선택 후 승진과 고용 여부가 결정돼요.'][s.m-1]+' · 체력 0 또는 스트레스 100이면 종료');AC.forEach((a,k)=>B(a[0],job().action===k?'직무 보너스 · '+['전문성','성과','호감'][s.ch.role||0]:a[1],()=>act(k)));B('연말까지 자동 진행','지난 선택을 반복해요 · 이벤트와 전설 등급에서 멈춤',auto,'primary')},
 event(){const e=EV[s.ev];H('돌발 상황',e[0],e[1]);e[2].forEach((c,i)=>B(c[0],'',()=>pick(i)))},
 review(){const r=s.rv;H('연말 심사 · 승진 '+(r.chance||0)+'% · 실직 위험 '+(r.risk||0)+'%','종합 '+r.sc+'점 · '+'SABCD'[r.g]+'등급','연봉 '+(r.rs?'+'+r.rs+'%':'동결')+(r.pm?'<br>🎉 '+RANKS[s.rk]+' 승진! 연봉 추가 +8%p':'')+(r.lay?'<br>⚠ 이번 인사에서 일자리를 잃었어요.':''));
  B(r.lay?'퇴직 정산':'평가 확인','',afterReview,'primary')},
