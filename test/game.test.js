@@ -1,20 +1,44 @@
-const test=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs')
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs')
 const html=fs.readFileSync('site/index.html','utf8')
-const {step,fresh,score}=Function(html.split('<script id="game">')[1].split('</script>')[0]+';return {step,fresh,score}')()
-test('12 salaries, 6 events, bounded scores',()=>{
- for(let offset=0;offset<6;offset++){
-  const s=fresh();s.offset=offset
-  for(let i=0;i<18;i++){step(s,s.event?1:3);assert.ok(s.v.every(v=>v>=0&&v<=100))}
-  assert.equal(s.m,13);assert.equal(s.cash,1440);assert.ok(score(s)<=100)
-  step(s,1);assert.equal(s.log.length,18)
+const engine=html.split('<script id="game">')[1].split('function B(')[0]
+function run(body){
+ const math=Object.create(Math);math.random=()=>.8
+ const mem=new Map()
+ Function('Math','assert','localStorage',engine+';s.ch.tr=[];start([3,3600]);'+body)(math,assert,{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)})
+}
+test('quarterly payroll and year-end review',()=>run(`
+ const before=s.cash;s.debt=100;act(5)
+ assert.equal(s.cash,before+324);assert.equal(s.debt,40);assert.equal(s.m,2)
+ for(let i=1;i<4;i++)act(5)
+ assert.equal(s.ph,'review');fy();assert.equal(s.age,26);assert.equal(s.m,1)
+`))
+test('role bonuses, default for existing saves and safe names',()=>run(`
+ assert.equal(job().name,'개발');assert.equal(safeName('<a>'),'&lt;a&gt;')
+ for(let i=0;i<jobs.length;i++){
+  const j=jobs[i],k=Object.keys(j.bonus)[0]
+  start([3,3600]);s.ch.role=(i+1)%3;act(j.action);const base=s[k]
+  start([3,3600]);s.ch.role=i;act(j.action);assert.equal(s[k],base+2)
  }
-})
-test('burnout ends the run',()=>{
- const s=fresh();for(let i=0;i<20;i++)step(s,0)
- assert.equal(s.v[3],0);assert.ok(s.m<13)
-})
-test('promotion possible',()=>{
- const s=fresh();s.offset=0
- for(let k of [1,1,1,0,2,1,3,0,0,2,3,1,0,1,0,0,3,1])step(s,k)
- assert.equal(s.m,13);assert.ok(score(s)>=80,JSON.stringify(s.v))
-})
+ save();assert.equal(JSON.parse(localStorage.getItem(SK)).ch.role,2)
+`))
+test('promotion, retirement and recorded ending',()=>run(`
+ s.perf=100;s.pro=100;s.boss=100;review();assert.equal(s.rk,1)
+ s.age=59;fy();assert.equal(s.ph,'end');assert.equal(hist()[0][2],60)
+`))
+test('burnout ends career',()=>run("s.hp=1;act(0);assert.equal(s.end,'burn')"))
+test('event resolves without double advancing',()=>run("Math.random=()=>0;act(5);assert.equal(s.ph,'event');pick(0);assert.equal(s.m,2)"))
+
+test('layoff, failed interview and new job',()=>run(`
+ s.rv={lay:true,g:4};s.cash=900;afterReview();assert.equal(s.ph,'search')
+ const initial=odds(0);s.age=52;assert.ok(odds(0)<initial);assert.ok(odds(1)>odds(0))
+ search(0);assert.equal(s.cash,810);assert.equal(s.m,2)
+ Math.random=()=>0;search(1);assert.equal(s.ph,'play');assert.equal(s.sal,2880)
+`))
+test('final layoff and early exit are not wins',()=>run(`
+ s.age=59;s.rv={lay:true,g:3};afterReview();assert.equal(s.end,'out');assert.equal(s.won,false)
+ s.age=42;fin('retire');assert.equal(s.end,'early');assert.equal(s.won,false)
+`))
+test('140 quarters to retirement',()=>run(`
+ s.co=6;for(let i=0;i<35;i++){for(let q=0;q<4;q++)act(5);afterReview();if(s.ph==='career')fy()}
+ assert.equal(s.turns,140);assert.equal(s.age,60);assert.equal(s.won,true)
+`))
