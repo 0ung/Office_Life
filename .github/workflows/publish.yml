@@ -1,0 +1,38 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: office-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test
+      - run: bash -n ops/update.sh
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish tested static page
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          parent=()
+          if git rev-parse --verify origin/live; then parent=(-p origin/live); fi
+          tree=$(git rev-parse HEAD:site)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "$GITHUB_SHA")
+          git push origin "$commit:refs/heads/live"

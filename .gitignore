@@ -1,0 +1,10 @@
+*.pem
+*.key
+*.pub
+*.tfstate*
+.env*
+.terraform/
+node_modules/
+admin.txt
+root.txt
+*.zip
