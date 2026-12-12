@@ -1,80 +1,129 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>직장인 키우기 · 첫 출근</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>직장인 키우기</title>
+<meta name="claude:search" content="신입사원부터 정년퇴직까지 한 번의 직장인 인생을 한 달씩 진행하는 커리어 시뮬레이션 게임. 업무, 자기계발, 인간관계, 이직 준비, 재테크, 휴식 중 한 달에 하나를 골라 키우고, 돌발 이벤트와 연말 인사평가, 승진, 이직, 창업, 여러 엔딩이 있다. 이번 생은 야구다 같은 육성 게임의 직장인 버전.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e9edf8;color:#1c294b;font:15px 'Malgun Gothic',sans-serif;word-break:keep-all}main{max-width:600px;margin:auto;background:#fafaff;min-height:100vh;box-shadow:0 0 60px #1e2c5b12}header,section,footer{padding:18px 6%}header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-1.5px}h1:before{content:'▥';background:#374ddd;color:white;padding:1px 6px;border-radius:6px;margin-right:8px}strong{color:#3c50d8}canvas{display:block;width:100%;image-rendering:pixelated}section{border-bottom:1px solid #d9deee}#stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;margin-top:17px}small,footer{color:#556687;font-size:13px}i{display:block;border-radius:3px;height:8px;background:#e3e6f1;margin-top:6px}i:before{content:'';display:block;background:var(--c);width:var(--v);height:100%;border-radius:inherit}h2{font-size:20px;letter-spacing:-1px;margin:6px 0 10px}p{font-size:14px;line-height:1.65}button{font:inherit;font-weight:bold;cursor:pointer;background:white;border:1px solid #bac5e3;border-bottom-width:3px;color:inherit;width:100%;border-radius:10px;padding:13px;margin-top:10px;text-align:left}button:hover,button:focus-visible{border-color:#465add;background:#eef0ff}button:active{transform:translateY(2px)}button small{font-weight:normal;text-align:right}button.primary{background:#374ddd;color:white;border-color:#2538a3;justify-content:center}button.primary small{color:white}footer button{margin:0;width:auto;font-size:12px;padding:7px}footer{display:flex;align-items:center;justify-content:space-between}#note{background:#fff0ba;padding:10px 6%;font-size:13px}details{padding:10px 6%;font-size:13px;line-height:2}summary{cursor:pointer}#dots{display:flex;gap:4px;margin:10px 0}#dots span{height:5px;flex:1;background:#dae0f4}#dots .on{background:#495ff4}@media(max-width:420px){button{font-size:14px}button small{font-size:12px}header,section{padding:14px 5%}}
-</style>
-<main>
+:root{--bg:#e9edf8;--card:#fafaff;--ink:#1c294b;--sub:#556687;--line:#d9deee;--pri:#374ddd;--bar:#e3e6f1;--btn:#fff;--hl:#eef0ff;--note:#fff0ba;--bd:#bac5e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1328;--card:#171c38;--ink:#e6eaff;--sub:#9aa7cf;--line:#2a3160;--pri:#5b70ff;--bar:#2a3160;--btn:#1e2447;--hl:#283070;--note:#4a4220;--bd:#3a4380}}
+:root[data-theme="dark"]{--bg:#0f1328;--card:#171c38;--ink:#e6eaff;--sub:#9aa7cf;--line:#2a3160;--pri:#5b70ff;--bar:#2a3160;--btn:#1e2447;--hl:#283070;--note:#4a4220;--bd:#3a4380}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+main{max-width:600px;margin:auto;background:var(--card);min-height:100vh}
+header,section,footer{padding:16px 6%}header,.row,button,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-1.5px}h1:before{content:'▥';background:var(--pri);color:#fff;padding:1px 6px;border-radius:6px;margin-right:8px}
+strong{color:var(--pri)}section{border-bottom:1px solid var(--line)}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:14px}
+small,footer,.hl{color:var(--sub);font-size:13px}
+i{display:block;border-radius:3px;height:8px;background:var(--bar);margin-top:5px}i:before{content:'';display:block;background:var(--c);width:var(--v);height:100%;border-radius:inherit}
+h2{font-size:21px;letter-spacing:-1px;margin:6px 0 8px}p{font-size:14px;line-height:1.7;margin-top:4px}
+button{font:inherit;font-weight:bold;cursor:pointer;background:var(--btn);border:1px solid var(--bd);border-bottom-width:3px;color:inherit;width:100%;border-radius:10px;padding:13px;margin-top:10px;text-align:left}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--pri);background:var(--hl)}button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:not-allowed}button small{font-weight:normal;text-align:right}
+button.primary{background:var(--pri);color:#fff;border-color:#2538a3;justify-content:center;flex-direction:column;gap:2px}button.primary small{color:#fff}
+footer button{margin:0;width:auto;font-size:12px;padding:7px}
+#note{background:var(--note);padding:10px 6%;font-size:13px}
+details{padding:10px 6%;font-size:13px;line-height:2;color:var(--sub)}summary{cursor:pointer}
+.hl{margin-top:16px;line-height:1.8}
+</style></head>
+<body><main>
 <header><h1>직장인 키우기</h1><strong id="date"></strong></header>
-<canvas width="200" height="60" aria-label="창가에서 커피를 마시며 일하는 신입 사원"></canvas>
 <div id="note" role="status"></div>
-<section><div class="row"><b>김하루 · 개발팀 사원</b><strong id="money"></strong></div><div id="stats"></div></section>
-<section><div id="dots"></div><div id="scene"></div></section>
+<section id="top"><div id="info"></div><div id="stats"></div></section>
+<section id="scene"></section>
 <details><summary>업무 일지</summary><div id="history"></div></details>
-<footer>첫해 목표 · 연말 평가 80점 이상<button id="reset">처음부터</button></footer>
+<footer><span>한 번의 직장인 인생 · 정년 60세</span><button id="reset">처음부터</button></footer>
 </main>
-<script id="game">
-const labels=['성과','전문성','신뢰','체력']
-const actions=[['업무 집중',13,1,0,-16],['자기계발',2,12,0,-8],['동료 돕기',4,1,11,-9],['정시 퇴근',0,0,0,22]]
-const events=[
-['금요일 오후 5시 58분','“하루 씨, 이거 월요일 아침까지 될까요?” 팀장님이 기획서를 내려놓았다.',['주말에 끝낸다',9,0,4,-17],['범위를 조율한다',3,3,2,-3]],
-['배포 버튼 앞에서','첫 배포를 앞두고 테스트 하나가 빨갛다. 옆자리 선배는 곧 퇴근한다.',['같이 원인 찾기',1,6,6,-8],['배포를 미루고 공부하기',-2,11,0,-3]],
-['그 메일, 전체 회신인데','동기가 회식 불참 사유를 전사 메일로 보내버렸다.',['조용히 알려준다',0,0,9,1],['메일 회수법을 정리한다',3,6,2,-5]],
-['회의실에 혼자 남았다','팀 발표 담당자가 갑자기 연차를 썼다.',['대신 발표하기',8,3,3,-13],['팀원과 나눠서 발표',3,0,8,-4]],
-['연차 사용 촉진 안내','올해 연차가 아직 열흘이나 남았다.',['바다로 떠난다',0,0,0,24],['사이드 프로젝트 시작',4,10,0,-6]],
-['옆 팀의 스카우트','새 프로젝트에 합류하면 쓰던 기술을 전부 바꿔야 한다.',['도전한다',1,14,-2,-7],['남아서 후배를 맡는다',6,0,7,-6]]
-]
-function fresh(){return {m:1,v:[15,25,35,85],cash:120,event:false,log:[],offset:Math.floor(Math.random()*6)}}
-function score(s){return Math.round(s.v.reduce((a,v,i)=>a+v*[.4,.25,.2,.15][i],0))}
-function options(s){return s.event?events[(s.offset+s.m/2-1)%6].slice(2):actions}
-function step(s,k){
- if(s.m>12||s.v[3]===0)return
- const a=options(s)[k];if(!a)return
- const before=s.v
- s.v=before.map((v,i)=>Math.max(0,Math.min(100,v+a[i+1]+(i===0&&!s.event&&k===0?Math.floor(before[1]/15):0))))
- const result=s.v.map((v,i)=>v===before[i]?'':labels[i]+(v>before[i]?'+':'')+(v-before[i])).filter(Boolean).join(' ')
- s.log.unshift(s.m+'월 · '+a[0]+' / '+(result||'변화 없음'))
- if(!s.event&&s.m%2===0&&s.v[3]>0){s.event=true;return}
- if(s.v[3]>0){s.cash+=110;s.m++}
- s.event=false
-}
-</script>
 <script>
-const $=id=>document.getElementById(id)
-let s=fresh(),key='office-first-year-v1'
-try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
-function draw(){
- const c=document.querySelector('canvas').getContext('2d'),ink='#202749',light='#ffe4be',night=s.m%2===0
- function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
- r(0,0,200,60,night?'#9382cc':'#92cefc')
- r(145,5,10,10,'#fff4bf');r(143,7,14,6,'#fff4bf')
- for(let i=0;i<17;i++){let h=9+i*17%24;r(i*13,44-h,12,h,'#657cbd');for(let j=0;j<h-5;j+=6)for(let k=0;k<2;k++)r(i*13+2+k*5,46-h+j,3,3,(j+i)%3?'#b0c9ef':'#ffda8c')}
- for(let x of [0,36,76,116,156,196])r(x,0,4,46,'#384a87')
- r(0,42,200,18,'#5367aa');r(0,42,200,3,'#d2dfff')
- for(let x of [10,22,30,166,174,185]){r(x,5,2,20,ink);r(x-6,20,15,15,'#6dc9a4');r(x-4,28,7,14,'#359980')}
- r(78,28,34,25,ink);r(88,27,20,21,'#fffafa');r(96,36,4,11,'#e47573')
- r(84,12,28,17,ink);r(88,9,18,4,ink);r(81,16,4,10,ink);r(88,19,23,14,light);r(86,17,11,6,ink);r(84,24,5,5,light);r(99,24,2,3,ink);r(107,24,2,3,ink);r(102,30,4,1,ink);r(92,27,5,2,'#ffa188')
- r(0,47,200,13,'#bc7867');r(0,47,200,5,'#ffcb91')
- r(103,32,31,17,ink);r(105,34,27,13,'#a2b2db');r(116,39,5,4,'white');r(96,48,39,2,ink)
- r(62,40,7,6,ink);r(64,41,3,3,light);r(67,37,10,11,'#ffcf4f');r(69,38,6,2,'#914b39')
- r(145,43,17,5,'#6777ce');r(148,39,15,4,'#fff1cc')
-}
-function render(){
- draw()
- const end=s.m>12||s.v[3]===0,pts=score(s)
- $('date').textContent=end?'인사평가':'1년 차 · '+s.m+'월'
- $('money').textContent='자산 '+s.cash.toLocaleString()+'만 원'
- $('note').textContent=s.log[0]||'첫 출근! 매달 월급에서 생활비를 빼고 110만 원씩 모아요.'
- $('stats').innerHTML=labels.map((l,i)=>'<div><div class="row">'+l+'<b>'+s.v[i]+'</b></div><i style="--c:'+['#425fea','#8767ce','#169b92','#eb7951'][i]+';--v:'+s.v[i]+'%"></i></div>').join('')
- $('dots').innerHTML=Array.from({length:12},(_,i)=>'<span class="'+(i<s.m?'on':'')+'"></span>').join('')
- $('history').replaceChildren(...s.log.map(t=>{let el=document.createElement('div');el.textContent=t;return el}))
- if(end){$('scene').innerHTML='<strong>종합 평가 '+pts+'점</strong><h2>'+(!s.v[3]?'번아웃으로 휴직했어요':pts>=80?'우수사원 선정! 주임으로 승진했어요':pts>=65?'믿고 맡기는 팀원이 됐어요':'첫해를 무사히 마쳤어요')+'</h2><p>성과 40% · 전문성 25% · 신뢰 20% · 체력 15%</p><button class="primary" id="again">새로운 인생 시작</button>';$('again').onclick=reset;return}
- let [title,body]=s.event?events[(s.offset+s.m/2-1)%6]:['이번 달엔 무엇을 할까요?','전문성이 높으면 업무 성과가 커집니다. 체력이 0이 되면 휴직해요.']
- $('scene').innerHTML='<strong>'+(s.event?'돌발 상황':'예상 평가 '+pts+'점')+'</strong><h2>'+title+'</h2><p>'+body+'</p>'
- options(s).forEach((a,k)=>{let b=document.createElement('button'),preview=structuredClone(s);step(preview,k);b.textContent=a[0];let t=document.createElement('small');t.textContent=preview.log[0].split(' / ')[1];b.append(t);b.onclick=()=>{step(s,k);render()};$('scene').append(b)})
-}
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
-function reset(){s=fresh();save();render()}
-$('reset').onclick=()=>{if(confirm('이번 기록을 지우고 다시 시작할까요?'))reset()}
-document.addEventListener('click',save)
-render()
-</script></html>
+const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const HK='worker-lives-v1',SK='worker-life-save-v1';
+const RANKS=['사원','주임','대리','과장','차장','부장','이사','상무','전무','부사장','대표이사'],REQ=[1,2,2,3,3,3,3,3,3,4];
+// 이름, 연봉배율, 업무강도, 성장배율, 연간 구조조정 확률(%), 설명
+const CO=[['영세기업',.8,1.25,.9,10,'연봉↓ 강도↑ 불안정'],['중소기업',.95,1.1,1,5,'무난한 균형'],['스타트업',.95,1.35,1.4,12,'성장↑↑ 강도↑↑ 불안'],['중견기업',1.1,1,1,3,'안정적인 균형'],['대기업',1.4,1.1,1.1,1.5,'연봉·안정↑ 강도 조금↑'],['외국계',1.6,1,1.1,4,'연봉↑↑ 균형'],['공기업',1.1,.85,.8,.5,'칼퇴·안정, 성장은 느림']];
+const TR=[['타고난 개발자','전문성 성장 +30%'],['사내 정치의 달인','상사 호감 획득 +40%'],['월급 루팡','스트레스 증가 -30%'],['프로 이직러','이직 연봉 상승 증가'],['유리멘탈','스트레스 증가 +30%'],['워커홀릭','업무 성과 +30%, 체력 소모 증가'],['발표 공포증','발표 이벤트 실패 확률↑'],['창업가 기질','창업 성공률 +15%p']];
+const AC=[['업무 집중','성과↑ 체력·스트레스 소모',{perf:9,pro:1,hp:-6,st:8,boss:2}],['자기계발','전문성↑',{pro:5,hp:-3,st:3,perf:1}],['인간관계','소통·처세·상사호감↑',{com:2,pol:3,boss:4,st:-3,cash:-10,perf:1}],['이직 준비','이직 가능성↑',{jp:12,pro:1,st:2,perf:1}],['재테크','자산이 오르거나 내려요',0],['휴식','체력·멘탈 회복',{hp:12,st:-12}]];
+const EV=[
+['금요일 오후 5시 58분','“이거 월요일 아침까지 가능하지?” 부장님이 서류를 내려놓았다.',[['당연하죠, 부장님!',{boss:12,perf:6,hp:-18,st:8}],['월요일 오전에 시작하겠습니다',{boss:-8,st:-4}],['팀원과 나눠서 진행한다',{com:3,pol:2,boss:-2}],['못 들은 척 퇴근한다',{st:-8,hp:5},{boss:-15,st:6},.55]]],
+['경쟁사 헤드헌팅','지금보다 연봉이 35% 높은 제안이 왔다. 다만 구조조정 소문이 있다.',[['이직을 진지하게 고민한다',{jp:15,st:2}],['연봉 인상을 요구한다',{salp:8,boss:-2},{boss:-10,st:4},.45],['정중하게 거절한다',{boss:5,pol:1}],['내부 정보를 더 알아본다',{jp:8,pro:1}]]],
+['성과를 가로챈 팀장','3개월 준비한 프로젝트가 팀장 단독 성과로 보고됐다.',[['인사팀에 이의를 제기한다',{perf:10,boss:-4},{boss:-15,st:8},.4],['팀장과 직접 이야기한다',{com:3,boss:-3,st:2}],['증거를 모으며 때를 본다',{pol:3,jp:8}],['조용히 채용 사이트를 연다',{jp:12,st:-3}]]],
+['회식 공지','“오늘 한잔하자.” 팀장님의 한마디. 내일 아침에도 할 일이 많다.',[['끝까지 참석한다',{com:3,boss:6,hp:-8,cash:-10}],['1차만 참석한다',{boss:2,hp:-2,cash:-5}],['칼퇴하고 집으로 간다',{st:-6,boss:-6}]]],
+['발표자가 사라졌다','팀 발표 담당자가 갑자기 연차를 냈다. 발표는 한 시간 뒤다.',[['대신 발표한다',{perf:10,com:3,st:8,boss:5},{perf:-2,st:14,boss:-3},.6,1],['팀원과 나눠서 발표한다',{com:3,pol:2,st:3}]]],
+['연차 사용 촉진 안내','연차가 아직 열흘이나 남았다.',[['바다로 떠난다',{hp:20,st:-20,cash:-120}],['사이드 프로젝트를 시작한다',{pro:8,hp:-5,st:3,jp:5}]]],
+['주식 시장 출렁','보유 종목이 하루 만에 -12%. 단톡방이 난리다.',[['존버한다',{cash:300},{cash:-200,st:4},.5],['손절한다',{cash:-60,st:-3}],['물타기!',{cash:800,st:-2},{cash:-500,st:10},.35]]],
+['신입 후배 배정','처음 만난 후배가 눈을 반짝이며 질문 폭탄을 던진다.',[['성심껏 멘토링한다',{com:3,pol:2,perf:3,st:3}],['문서만 던져준다',{pol:-2,st:-2}]]],
+['야근 폭탄 프로젝트','일정이 밀렸다. 이번 주말도 반납이다.',[['몰입해서 끝낸다',{perf:14,hp:-15,st:12,boss:4}],['범위를 조율한다',{perf:4,com:2,st:2}],['인력 충원을 요청한다',{pol:2,boss:-3,perf:6,st:3}]]],
+['해외 주재원 제안','해외 지사에 갈 사람을 찾는다. 대리 이상이 대상이다.',[['도전한다',{salp:12,com:4,pro:4,st:10,cash:200}],['지금의 일상을 택한다',{st:-4,boss:-2}]],2]];
+const END={myth:['👑 샐러리맨의 신화','대표이사의 자리까지 올랐어요. 이번 생은 전설입니다.'],house:['🏠 건물주','월세 받는 삶이 시작돼요. 자산 10억 이상으로 은퇴.'],fire:['💰 파이어족','자산을 넉넉히 모으고 회사를 떠났어요.'],legend:['🧑‍💻 전설의 개발자','전문성이 최고 경지에 올랐어요. 업계가 당신을 기억합니다.'],bal:['🌴 워라밸의 달인','낮은 스트레스와 튼튼한 체력으로 행복하게 은퇴했어요.'],guard:['🪑 만년 과장','과장 언저리에서 정년을 맞았어요. 그래도 끝까지 버텼습니다.'],ok:['🕊️ 무사히 정년퇴직','큰 파도 없이 정년까지 완주했어요.'],burn:['🔥 번아웃','몸과 마음이 한계를 넘었어요. 휴직계를 냅니다.'],uni:['🦄 유니콘 창업자','창업이 대박 났어요. 기업가치 1조 원!'],sm:['🏢 작은 회사 사장님','작지만 내 회사. 직원 몇 명과 열심히 굴러가요.'],chk:['🐔 치킨집 사장님','창업은 쓰라렸고, 결국 치킨집을 열었어요. 맛은 보장.']};
+const LB={pro:'전문성',com:'소통',pol:'처세',hp:'체력',st:'스트레스',boss:'상사호감',perf:'성과',jp:'이직준비',cash:'자산',sal:'연봉'};
+const NM=['김','이','박','최','정','강','조','윤'],NM2=['코딩','하루','도윤','서연','민준','지우','현우','예린'];
+function gen(){return{name:P(NM)+P(NM2),sc:P(['수도권 4년제','지방 국립대','서울 상위권','전문대']),mj:P(['컴퓨터공학','경영학','산업공학','전자공학','디자인','통계학']),gpa:(3+R(14)/10).toFixed(1),toeic:600+R(30)*10,per:P(['완벽주의자','낙천가','신중파','도전파']),tr:[...TR].sort(()=>Math.random()-.5).slice(0,2).map(x=>x[0]),cash:200+R(30)*10,debt:P([0,1200,1800,2400]),pro:15+R(15),com:15+R(15),pol:10+R(15)}}
+function fresh(){return{ph:'create',ch:gen(),log:[]}}
+let s;try{s=JSON.parse(localStorage.getItem(SK))}catch{}
+if(!s||!s.ph)s=fresh();
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(s))}catch{}};
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HK))||[]}catch{return[]}};
+const L=t=>{s.log.unshift(t);s.log=s.log.slice(0,40)},has=t=>s.ch.tr.includes(t);
+function ap(e){const c=CO[s.co];for(const k in e){let v=e[k];
+ if(k==='cash'){s.cash+=v;continue}
+ if(k==='salp'){s.sal=Math.round(s.sal*(1+v/100)/10)*10;continue}
+ if(k==='pro'&&v>0)v*=c[3]*(has('타고난 개발자')?1.3:1);
+ if(k==='boss'&&v>0&&has('사내 정치의 달인'))v*=1.4;
+ if(k==='perf'&&v>0&&has('워커홀릭'))v*=1.3;
+ if(k==='st'&&v>0)v*=c[2]*(has('유리멘탈')?1.3:1)*(has('월급 루팡')?.7:1);
+ if(k==='hp'&&v<0)v*=c[2]*(has('워커홀릭')?1.2:1);
+ s[k]=cl(s[k]+Math.round(v),0,k==='perf'?120:100)}}
+const snap=()=>({pro:s.pro,com:s.com,pol:s.pol,hp:s.hp,st:s.st,boss:s.boss,perf:s.perf,jp:s.jp,cash:s.cash,sal:s.sal});
+const dif=b=>Object.keys(b).map(k=>{const d=s[k]-b[k];return d?LB[k]+(d>0?'+':'')+d:''}).filter(Boolean).join(' ')||'변화 없음';
+function mk(f){const cs=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,3);return cs.map(c=>{let v=f?s.sal*f*(CO[c][1]/CO[s.co][1])**.5:3200*CO[c][1];return[c,Math.round(v*(.95+Math.random()*.1)/10)*10]})}
+function start(o){const c=s.ch;Object.assign(s,{ph:'play',co:o[0],sal:o[1],rk:0,yr:0,age:26,m:1,pro:c.pro,com:c.com,pol:c.pol,hp:85,st:15,boss:30,perf:0,jp:0,cash:c.cash,debt:c.debt,le:-1,last:0});L('입사! '+CO[o[0]][0]+' 신입사원으로 첫 출근')}
+function act(k){const a=AC[k],b=snap();
+ ap(a[2]||{cash:Math.round(s.cash*(Math.random()*.15-.05)),st:-2,perf:1});ap({perf:3,st:2,hp:-1});
+ const pay=Math.min(s.debt,20);s.cash+=Math.round(s.sal/12*.86)-130-s.rk*12-pay;s.debt-=pay;s.last=k;
+ L(s.age+'세 '+s.m+'월 · '+a[0]+' / '+dif(b));
+ if(s.hp<=0||s.st>=100)return fin('burn');
+ if(Math.random()<.4){const ok=EV.map((e,i)=>i).filter(i=>(EV[i][3]||0)<=s.rk&&i!==s.le);s.ev=s.le=P(ok);s.ph='event';return}
+ nxt()}
+function nxt(){if(s.m===12)review();else{s.m++;s.ph='play'}}
+function auto(){let n=0;while(s.ph==='play'&&n<12){if(s.hp<30||s.st>70){L('상태가 위험해서 자동 진행을 멈췄어요');break}act(s.last||0);n++}}
+function pick(i){const e=EV[s.ev],c=e[2][i],b=snap(),g=c[3]!==undefined;let ok=1;
+ if(g)ok=Math.random()<c[3]-(c[4]&&has('발표 공포증')?.35:0);
+ ap(ok?c[1]:c[2]);L(s.m+'월 · '+e[0]+' → '+c[0]+(g?(ok?' (성공)':' (실패)'):'')+' / '+dif(b));
+ if(s.hp<=0||s.st>=100)return fin('burn');nxt()}
+function review(){const sc=cl(Math.round(s.perf*.7+s.boss*.25+s.pro*.15)),g=sc>=85?0:sc>=70?1:sc>=55?2:sc>=40?3:4;let pm=false;s.yr++;
+ if(s.rk<10&&s.yr>=REQ[s.rk]&&(g<=1||g===2&&s.yr>=REQ[s.rk]+2)&&sc>=Math.min(85,50+s.rk*4)){s.rk++;s.yr=0;pm=true}
+ const rs=[10,6,3,1,0][g];ap({salp:rs+(pm?8:0)});
+ s.rv={sc,g,rs,pm,lay:Math.random()*100<CO[s.co][4]*(g===4?2.5:1)};s.ph='review';
+ L(s.age+'세 연말 · 인사평가 '+'SABCD'[g]+'('+sc+'점)'+(pm?' · '+RANKS[s.rk]+' 승진':''))}
+function fy(){s.age++;s.m=1;s.perf=0;s.jp=Math.max(0,s.jp-3);if(s.age>=60)return fin('retire');s.ph='play'}
+function retEnd(){return s.rk===10?'myth':s.cash>=100000?'house':s.cash>=30000?'fire':s.pro>=90?'legend':s.st<=30&&s.hp>=55?'bal':s.rk<=3?'guard':'ok'}
+function fin(id){if(id==='retire')id=retEnd();s.ph='end';s.end=id;try{const h=hist();h.unshift([s.ch.name,id,s.age,s.rk,s.cash]);localStorage.setItem(HK,JSON.stringify(h.slice(0,6)))}catch{}}
+function B(t,sm,f,cls){const b=document.createElement('button');b.textContent=t;if(sm){const e=document.createElement('small');e.textContent=sm;b.append(e)}b.onclick=()=>{f();save();render()};if(cls)b.className=cls;$('scene').append(b);return b}
+const H=(tag,t,body)=>$('scene').insertAdjacentHTML('beforeend','<strong>'+tag+'</strong><h2>'+t+'</h2><p>'+body+'</p>');
+function hall(){const h=hist();if(h.length)$('scene').insertAdjacentHTML('beforeend','<p class="hl"><b>지난 인생 기록</b><br>'+h.map(x=>'• '+x[0]+' · '+END[x[1]][0]+' · '+x[2]+'세 '+RANKS[x[3]]).join('<br>')+'</p>')}
+function offers(){const t=s.ph==='offers';H(t?'합격 통보':'새 직장','어디로 갈까요?',t?'3곳에서 합격했어요. 회사 성격에 따라 연봉·강도·성장이 달라져요.':'이직·구조조정 후 받은 제안이에요.');
+ s.of.forEach(o=>B(CO[o[0]][0]+' · '+CO[o[0]][5],'연봉 '+o[1].toLocaleString()+'만',()=>{if(t)start(o);else{s.co=o[0];s.sal=o[1];s.yr=0;s.jp=0;L('이직 · '+CO[o[0]][0]+' 합류');fy()}}))}
+const V={
+create(){const c=s.ch;H('새로운 인생','취준생 '+c.name,c.sc+' · '+c.mj+' · 학점 '+c.gpa+' / 4.5 · TOEIC '+c.toeic+'<br>성격 '+c.per+' · 시작 자산 '+c.cash+'만 · 학자금 '+c.debt+'만<br>전문성 '+c.pro+' · 소통 '+c.com+' · 처세 '+c.pol);
+ c.tr.forEach(t=>$('scene').insertAdjacentHTML('beforeend','<p>✦ <b>'+t+'</b> — '+TR.find(x=>x[0]===t)[1]+'</p>'));
+ B('이 인생으로 공개채용 지원','',()=>{s.of=mk(0);s.ph='offers'},'primary');B('다시 뽑기','다른 인생 보기',()=>{s.ch=gen()});hall()},
+offers,offers2:offers,
+play(){H('이번 달','무엇을 할까요?','체력 0 또는 스트레스 100이면 번아웃이에요. 연말 인사평가까지 '+(12-s.m)+'개월.');AC.forEach((a,k)=>B(a[0],a[1],()=>act(k)));B('연말까지 자동 진행','지난 선택을 반복해요 · 이벤트에서 멈춤',auto,'primary')},
+event(){const e=EV[s.ev];H('돌발 상황',e[0],e[1]);e[2].forEach((c,i)=>B(c[0],'',()=>pick(i)))},
+review(){const r=s.rv;H('연말 인사평가','종합 '+r.sc+'점 · '+'SABCD'[r.g]+'등급','연봉 '+(r.rs?'+'+r.rs+'%':'동결')+(r.pm?'<br>🎉 '+RANKS[s.rk]+'(으)로 승진! 연봉 +8%':'')+(r.lay?'<br>⚠ 회사가 구조조정을 발표했어요. 당신도 대상이에요.':''));
+ B('다음','',()=>{if(r.lay){s.of=mk(.9);s.ph='offers2';L('구조조정 대상이 되었어요')}else s.ph='career'},'primary')},
+career(){H('커리어 선택',s.age+'세, 올해도 수고했어요','내년을 어떻게 보낼까요?');
+ B('계속 근무','',fy,'primary');
+ B('이직 도전','이직 준비 '+s.jp+' / 20 이상',()=>{if(Math.random()<Math.min(.9,(s.jp+s.pro)/150)){s.of=mk(has('프로 이직러')?1.3:1.15);s.ph='offers2';L('이직 제안이 도착했어요')}else{ap({jp:-10,st:5});L('이직 도전 실패…');fy()}}).disabled=s.jp<20;
+ B('퇴사하고 창업','자산 3,000만 + 대리 이상',()=>{const p=.1+(s.pro+s.pol+s.com)/700+(has('창업가 기질')?.15:0),u=Math.random();fin(u<p*.3?'uni':u<p+.2?'sm':'chk')}).disabled=s.cash<3000||s.rk<2;
+ B('조기 은퇴','자산 3억 이상',()=>fin('retire')).disabled=s.cash<30000},
+end(){const e=END[s.end];H('인생 결산',e[0],e[1]+'<br>'+s.ch.name+' · '+s.age+'세 · 최종 '+RANKS[s.rk]+' · 자산 '+s.cash.toLocaleString()+'만 원');B('새로운 인생 시작','',()=>{s=fresh()},'primary');hall()}};
+const bar=(l,v,c)=>'<div><div class="row">'+l+'<b>'+v+'</b></div><i style="--c:'+c+';--v:'+v+'%"></i></div>';
+function render(){const inG=s.co!==undefined&&!['create','offers'].includes(s.ph),c=CO[s.co]||[];
+ $('date').textContent=s.ph==='end'?'인생 결산':inG?s.age+'세 · '+(s.age-25)+'년차 · '+s.m+'월':'새 인생';
+ $('top').style.display=inG?'':'none';
+ if(inG){$('info').innerHTML='<div class="row"><b>'+s.ch.name+' · '+c[0]+' '+RANKS[s.rk]+'</b><strong>자산 '+s.cash.toLocaleString()+'만</strong></div><small>연봉 '+s.sal.toLocaleString()+'만 원'+(s.debt?' · 학자금 '+s.debt.toLocaleString()+'만':'')+' · 올해 성과 '+s.perf+'</small>';
+  $('stats').innerHTML=bar('전문성',s.pro,'#425fea')+bar('체력',s.hp,'#eb7951')+bar('소통',s.com,'#169b92')+bar('스트레스',s.st,'#d6456b')+bar('처세',s.pol,'#8767ce')+bar('상사호감',s.boss,'#c99a1c')}
+ $('note').textContent=s.log[0]||'';$('note').style.display=s.log[0]?'':'none';
+ $('scene').innerHTML='';(V[s.ph]||V.create)();
+ $('history').replaceChildren(...s.log.map(t=>{const d=document.createElement('div');d.textContent=t;return d}))}
+let rc=0;$('reset').onclick=()=>{const b=$('reset');if(!rc){rc=1;b.textContent='한 번 더 누르면 초기화';setTimeout(()=>{rc=0;b.textContent='처음부터'},3000);return}rc=0;b.textContent='처음부터';s=fresh();save();render()};
+render();
+</script></body></html>
