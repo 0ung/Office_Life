@@ -76,11 +76,14 @@ function App(){
  const button=(i,text,hint)=><button key={i} onClick={()=>sync({op:'choose',choice:i})}>{text}{hint&&<small>{hint}</small>}</button>
  const phase=s?.ph
  const employed=s&&s.co!==null
+ const campusQuarter=s?.student&&s.campusQuarterly
+ const quarter=Math.ceil((s?.m??1)/3)
+ const schoolYear=campusQuarter?s.age-(s.graduate-4)+1:null
  const reset=()=>sync({op:'reset'})
  const choose=choice=>sync({op:'choose',choice})
  return <main style={{fontSize:big?'19px':'16px'}} className={s?"playing":"start"} aria-busy={busy} inert={busy}>
  <aside><canvas width="200" height="60" aria-label="도시가 내려다보이는 사무실"/></aside>
- <header><h1>직장인 키우기</h1><span id="date">{s?s.age+'세 · '+s.m+'월':'NEW GAME'}</span></header>
+ <header><h1>직장인 키우기</h1><span id="date">{s?s.age+'세 · '+(campusQuarter?quarter+'분기':s.m+'월'):'NEW GAME'}</span></header>
  {notice&&<p className="hl">{notice}</p>}
  {error?<><p role="alert" className="hl">{error}</p><button onClick={()=>sync()}>서버 기록 다시 확인</button></>:!game?<p className="hl">저장 기록 확인 중…</p>:legacy?<><section className="quest"><h2>이전 게임을 이어갈까요?</h2><p>{legacy.name} · {legacy.age}세 {legacy.m}월</p><p>같은 브라우저에서 이어할 수 있도록 서버에 저장합니다.</p></section><button onClick={()=>sync({op:'import',state:legacy})}>서버에 저장하고 이어하기</button><button onClick={()=>{if(confirm('기기 기록을 지우고 새로 시작할까요?')){L(null);accept(game)}}}>새로 시작</button></>:<>
  {!s?<><section className="quest"><strong>{gender==='M'?'26':'20'}세 → 60세</strong><h2>이번 생은 정년까지!</h2><p>연초에 방침을 정하고 매달 찾아오는 사건에 대응하세요. 60세에 직장이 있으면 성공입니다.</p>
@@ -107,7 +110,7 @@ function App(){
  <section id="scene" className={phase}>
  {phase==='policy'&&<><div className="quest"><strong>{s.age}세 · 방침 선택</strong><h2>올해는 어디에 집중할까요?</h2><p>한 해 동안 관련 기회가 늘어납니다. 월은 넘어가지 않아요.</p></div>
  {labels.map((x,i)=><button key={x} onClick={()=>choose(i)}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[i]}/></svg>{x}</span><small>{directions[i]}</small></button>)}</>}
- {phase==='daily'&&<><div className="quest"><strong>{s.student?'대학 생활':employed?'직장 생활':'구직 생활'} · {labels[s.policy]}</strong><h2>{scenario(s)[0]}</h2><p>{scenario(s)[1]}</p></div>
+ {phase==='daily'&&<><div className="quest"><strong>{campusQuarter?schoolYear+'학년 · '+quarter+'분기':(s.student?'대학 생활':employed?'직장 생활':'구직 생활')+' · '+labels[s.policy]}</strong><h2>{scenario(s)[0]}</h2><p>{scenario(s)[1]}</p></div>
  {options(s).map(({text},i)=><button key={i} onClick={()=>choose(i)}>{text}<Effects s={s} next={advance(s,i,()=>.5)}/></button>)}</>}
  {phase==='search'&&<><div className="quest"><h2>{s.final?'마지막 면접':'채용 공고'}</h2></div>{available(s).map(i=>button(i,firms[i],chance(s,i)+'% 합격'))}</>}
  {phase==='event'&&<><div className="quest"><strong>돌발 사건</strong><h2>{s.event[1]}</h2><p>{({ice:'회식이 길어집니다. 배우자의 연락을 받은 직후, 계약직 동료가 둘이 잠깐 나가자고 합니다.',date:'친구가 이번 토요일에 사람 한 명을 소개해 주겠다고 합니다.',lawsuit:'전임자가 넘긴 거래에 손해배상 요구가 들어왔습니다. 윗선은 지금 책임자가 누구냐고 묻습니다.',budget:'법인카드 정산 마감일입니다. 개인 영수증 한 장이 섞여 있습니다.',contract:'지인이 회사에 불리한 조건을 제시하고 개인 보상을 약속했습니다.',investigate:'전임자 사건과 별개로 직접 승인한 거래에 대한 책임을 묻고 있습니다.'})[s.event[0]]}</p></div>{s.event.slice(2).map((_,i)=><button key={i} onClick={()=>choose(i)}>{s.event[i+2]}<Effects s={s} next={advance(s,i,()=>.5)}/></button>)}</>}

@@ -2,32 +2,45 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {create,advance,upgrade,options,permitted} from '../src/monthly.mjs'
 import {start} from '../src/engine.mjs'
+import {validSave} from '../api/game.mjs'
 import {daily,quotes} from '../src/content.mjs'
 
-test('age, monthly campus life, policies and graduation',()=>{
+test('college takes exactly sixteen choices and goes directly to hiring',()=>{
  assert.equal(daily.length,30)
  assert.equal(quotes.length,22)
  for(const gender of ['M','F']){
-  let s=create('김',gender,true)
+  let s=create('김',gender,true,()=>0)
   const age=gender==='M'?26:20
-  assert.equal(s.age,age)
-  for(let n=0;n<48;n++){
-   if(n%12===0){
-    assert.equal(s.ph,'policy')
-    s=advance(s,1)
-    assert.equal(s.m,1)
-   }
-   assert.ok(s.day>=20&&s.day<25)
+  for(let n=0;n<16;n++){
+   assert.equal(s.age,age+Math.floor(n/4))
+   assert.equal(s.m,1+3*(n%4))
+   assert.equal(s.ph,'daily')
+   assert.equal(s.policy,null)
+   assert.ok(s.student&&s.campusQuarterly&&s.day>=20&&s.day<25)
+   assert.ok(validSave(s))
+   assert.ok(permitted(s,0))
    const old=s
-   s=advance(s,0)
+   s=advance(s,0,()=>0)
    assert.notEqual(s.quote,old.quote)
-   if(s.ph==='daily')assert.notEqual(s.day,old.day)
+   if(s.student)assert.notEqual(s.day,old.day)
   }
   assert.equal(s.age,age+4)
+  assert.equal(s.m,1)
   assert.equal(s.student,false)
-  assert.equal(s.ph,'policy')
-  assert.ok(advance(s,3).day>=25)
+  assert.equal(s.ph,'search')
+  assert.match(s.note,/졸업/)
+  assert.ok(advance(s,0,()=>0).co!==null)
  }
+})
+test('existing students preserve the active card, stats and date on upgrade',()=>{
+ const saved={...create('김','F',true,()=>0),campusQuarterly:undefined,m:5,policy:3,day:21}
+ const s=upgrade(saved)
+ assert.equal(s.m,5)
+ assert.equal(s.day,21)
+ assert.equal(s.cash,saved.cash)
+ assert.equal(advance(s,0,()=>0).m,7)
+ const policy=upgrade({...saved,ph:'policy',m:1})
+ assert.equal(policy.ph,'daily')
 })
 test('migrate without changing date or stats',()=>{
  const old={...start('Test','M',false),ph:'play',age:23,co:0,m:7}

@@ -14,15 +14,22 @@ const company=[
 const clamp=x=>Math.min(100,Math.max(0,x))
 const pick=(xs,r)=>xs[Math.floor(r()*xs.length)]
 const area=s=>s.student?'campus':s.co===null?'hunt':'office'
-export function upgrade(old){
- if(old.version===11)return old
+export function upgrade(old,r=()=>0){
+ if(old.version===11){
+  if(!old.student||old.campusQuarterly||!['daily','policy'].includes(old.ph))return old
+  const s={...old,deck:{...old.deck,campus:[...(old.deck.campus??[])]},campusQuarterly:true,policy:null}
+  if(s.ph!=='daily')month(s,r)
+  return s
+ }
  const s={...old,version:11,student:old.ph==='study',graduate:24,policy:null,deck:{},quote:-1}
- if(['study','play','search'].includes(old.ph)&&!old.final)s.ph='policy'
- return s
+ if(s.student)s.ph='policy'
+ else if(['play','search'].includes(old.ph)&&!old.final)s.ph='policy'
+ return upgrade(s,r)
 }
 export function create(name,gender,college,r=Math.random){
- const s=upgrade(start(name,gender,college,r))
- s.age=gender==='M'?26:20
+ const first=start(name,gender,college,r)
+ first.age=gender==='M'?26:20
+ const s=upgrade(first,r)
  s.graduate=s.age+4
  s.quote=Math.floor(r()*quotes.length)
  return s
@@ -36,7 +43,7 @@ function pattern(e){
 }
 function month(s,r){
  if(s.ph==='end'||s.ph==='review'||s.final)return
- if(s.policy==null){s.ph='policy';return}
+ if(!s.student&&s.policy==null){s.ph='policy';return}
  const group=area(s)
  if(group==='office'){
   const special=event(s,r)
@@ -121,11 +128,15 @@ export function advance(old,i,r=Math.random){
   s.note=scenario(s)[0]+' · '+text
   if(!check(s)){
    if(s.student){
-    if(++s.m===13){
+    s.m=1+3*Math.ceil(s.m/3)
+    if(s.m>12){
      s.age++;s.m=1
-     if(s.age>=s.graduate)s.student=false
+     if(s.age>=s.graduate){
+      s.student=false;s.policy=null;s.ph='search'
+      s.note+=' · 졸업! 채용 공고에서 첫 직장을 골라보세요.'
+     }
     }
-    next(s,r)
+    if(s.student)month(s,r)
    }else if(s.co===null)s.ph='search'
    else{finish(s);next(s,r)}
   }

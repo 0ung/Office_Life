@@ -7,7 +7,7 @@ const profile=s=>typeof s?.name==='string'&&s.name.trim()&&s.name.length<=12&&
  ['M','F'].includes(s.gender)&&typeof s.college==='boolean'
 function validMonthly(s){
  return ['daily','policy','event','review','end','search'].includes(s.ph)&&
-  (s.ph!=='daily'||int(s.day,36)&&int(s.policy,5))&&
+  (s.ph!=='daily'||int(s.day,36)&&(int(s.policy,5)||s.student&&s.campusQuarterly===true&&s.policy===null&&int(s.day,24,20)))&&
   typeof s.student==='boolean'&&int(s.graduate,30,24)&&int(s.quote,21,-1)&&
   s.deck&&typeof s.deck==='object'&&!Array.isArray(s.deck)&&
   Object.values(s.deck).every(xs=>Array.isArray(xs)&&xs.length<=20&&xs.every(x=>int(x,29)))&&
