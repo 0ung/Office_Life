@@ -6,7 +6,7 @@ test -s /etc/office-api.env
 test -s /etc/office-db-ca.pem
 install -d /opt/office-api/src
 cp -r api node_modules /opt/office-api/
-install -m644 src/engine.mjs /opt/office-api/src/
+install -m644 src/*.mjs /opt/office-api/src/
 install -m644 ops/office-api.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable office-api
