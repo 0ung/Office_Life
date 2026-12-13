@@ -13,7 +13,7 @@ const paths=[
  'M3 20h18 M4 15l6-6 4 4 7-9 M15 4h6v6',
  'M3 8h14v7q0 5-7 5t-7-5z M17 9h2a3 3 0 0 1 0 6h-2 M7 3v2 M12 3v2'
 ]
-import {directions,options,scenario,advance} from './monthly.mjs'
+import {directions,options,scenario,advance,firstJobAge,COLLEGE_ENTRY_AGE,COLLEGE_YEARS} from './monthly.mjs'
 import {quotes} from './content.mjs'
 import {careerChanges} from './career-changes.mjs'
 function Effects({s,next}){
@@ -78,7 +78,7 @@ function App(){
  const employed=s&&s.co!==null
  const campusQuarter=s?.student&&s.campusQuarterly
  const quarter=Math.ceil((s?.m??1)/3)
- const schoolYear=campusQuarter?s.age-(s.graduate-4)+1:null
+ const schoolYear=campusQuarter?s.age-(s.graduate-COLLEGE_YEARS)+1:null
  const reset=()=>sync({op:'reset'})
  const choose=choice=>sync({op:'choose',choice})
  return <main style={{fontSize:big?'19px':'16px'}} className={s?"playing":"start"} aria-busy={busy} inert={busy}>
@@ -86,12 +86,12 @@ function App(){
  <header><h1>직장인 키우기</h1><span id="date">{s?s.age+'세 · '+(campusQuarter?quarter+'분기':s.m+'월'):'NEW GAME'}</span></header>
  {notice&&<p className="hl">{notice}</p>}
  {error?<><p role="alert" className="hl">{error}</p><button onClick={()=>sync()}>서버 기록 다시 확인</button></>:!game?<p className="hl">저장 기록 확인 중…</p>:legacy?<><section className="quest"><h2>이전 게임을 이어갈까요?</h2><p>{legacy.name} · {legacy.age}세 {legacy.m}월</p><p>같은 브라우저에서 이어할 수 있도록 서버에 저장합니다.</p></section><button onClick={()=>sync({op:'import',state:legacy})}>서버에 저장하고 이어하기</button><button onClick={()=>{if(confirm('기기 기록을 지우고 새로 시작할까요?')){L(null);accept(game)}}}>새로 시작</button></>:<>
- {!s?<><section className="quest"><strong>{gender==='M'?'26':'20'}세 → 60세</strong><h2>이번 생은 정년까지!</h2><p>연초에 방침을 정하고 매달 찾아오는 사건에 대응하세요. 60세에 직장이 있으면 성공입니다.</p>
+ {!s?<><section className="quest"><strong>직장 생활 시뮬레이션</strong><h2>이번 생은 정년까지!</h2><p>연초에 방침을 정하고 매달 찾아오는 사건에 대응하세요. 60세에 직장이 있으면 성공입니다.</p>
  <div id="profile"><label>이름<input maxLength={12} placeholder="이름 입력" value={name} onChange={e=>N(e.target.value)}/></label>
  <label>성별<select value={gender} onChange={e=>G(e.target.value)}><option value="M">남성</option><option value="F">여성</option></select></label>
  <output>{gender==='M'?'체력':'사회성'} +10 · 직무는 자동 배정</output></div></section>
- <button className="primary" disabled={!name.trim()} onClick={()=>begin(false)}>바로 취업<small>{gender==='M'?26:20}세부터 취업 · 첫 지원처 3종</small></button>
- <button disabled={!name.trim()} onClick={()=>begin(true)}>대학 진학<small>4년간 역량 성장 · 첫 지원처 7종</small></button></>:<>
+ <button className="primary" disabled={!name.trim()} onClick={()=>begin(false)}>바로 취업<small>{gender==='M'?'군 복무 2년 · ':''}{firstJobAge(gender,false)}세 구직 시작 · 첫 지원처 3종</small></button>
+ <button disabled={!name.trim()} onClick={()=>begin(true)}>대학 진학<small>{COLLEGE_ENTRY_AGE}세 입학 · 대학 {COLLEGE_YEARS}년{gender==='M'?' + 군 복무 2년':''} · {firstJobAge(gender,true)}세 구직 시작</small></button></>:<>
  <section id="top"><div id="info"><div className="row"><strong>{s.name} · {employed?firms[s.co]+' '+title(s):s.student?'대학생':'구직 중'}</strong>{jobs[s.job]}</div>
  <div className="money"><span>자산<b>{s.cash.toLocaleString()}만</b></span><span>연봉<b>{s.salary.toLocaleString()}만</b></span><span>성과<b>{s.perf}</b></span></div></div>
  <div className="career-updates" aria-live="polite" aria-atomic="true">{career.map(({key,label,from,to,tone})=><div key={key} className={'career-update '+tone}><span>{label}</span><strong>{from} → {to}</strong></div>)}</div>

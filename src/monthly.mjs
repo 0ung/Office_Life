@@ -14,23 +14,29 @@ const company=[
 const clamp=x=>Math.min(100,Math.max(0,x))
 const pick=(xs,r)=>xs[Math.floor(r()*xs.length)]
 const area=s=>s.student?'campus':s.co===null?'hunt':'office'
+export const COLLEGE_ENTRY_AGE=20
+export const COLLEGE_YEARS=4
+export const serviceYears=gender=>gender==='M'?2:0
+export const firstJobAge=(gender,college)=>COLLEGE_ENTRY_AGE+(college?COLLEGE_YEARS:0)+serviceYears(gender)
 export function upgrade(old,r=()=>0){
  if(old.version===11){
+  // Preserve the academic year and quarter of students from the previous release.
+  if(old.student&&old.gender==='M'&&old.graduate===30&&old.age>=26&&old.age<30)
+   old={...old,age:old.age-6,graduate:COLLEGE_ENTRY_AGE+COLLEGE_YEARS}
   if(!old.student||old.campusQuarterly||!['daily','policy'].includes(old.ph))return old
   const s={...old,deck:{...old.deck,campus:[...(old.deck.campus??[])]},campusQuarterly:true,policy:null}
   if(s.ph!=='daily')month(s,r)
   return s
  }
- const s={...old,version:11,student:old.ph==='study',graduate:24,policy:null,deck:{},quote:-1}
+ const s={...old,version:11,student:old.ph==='study',graduate:COLLEGE_ENTRY_AGE+COLLEGE_YEARS,policy:null,deck:{},quote:-1}
  if(s.student)s.ph='policy'
  else if(['play','search'].includes(old.ph)&&!old.final)s.ph='policy'
  return upgrade(s,r)
 }
 export function create(name,gender,college,r=Math.random){
  const first=start(name,gender,college,r)
- first.age=gender==='M'?26:20
+ first.age=college?COLLEGE_ENTRY_AGE:firstJobAge(gender,false)
  const s=upgrade(first,r)
- s.graduate=s.age+4
  s.quote=Math.floor(r()*quotes.length)
  return s
 }
@@ -133,7 +139,9 @@ export function advance(old,i,r=Math.random){
      s.age++;s.m=1
      if(s.age>=s.graduate){
       s.student=false;s.policy=null;s.ph='search'
-      s.note+=' · 졸업! 채용 공고에서 첫 직장을 골라보세요.'
+      const service=serviceYears(s.gender)
+      s.age+=service
+      s.note+=service?' · 졸업 후 군 복무 2년을 마쳤습니다. 이제 첫 직장을 고르세요.':' · 졸업! 채용 공고에서 첫 직장을 골라보세요.'
      }
     }
     if(s.student)month(s,r)

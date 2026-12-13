@@ -10,7 +10,7 @@ test('college takes exactly sixteen choices and goes directly to hiring',()=>{
  assert.equal(quotes.length,22)
  for(const gender of ['M','F']){
   let s=create('김',gender,true,()=>0)
-  const age=gender==='M'?26:20
+  const age=20
   for(let n=0;n<16;n++){
    assert.equal(s.age,age+Math.floor(n/4))
    assert.equal(s.m,1+3*(n%4))
@@ -24,13 +24,32 @@ test('college takes exactly sixteen choices and goes directly to hiring',()=>{
    assert.notEqual(s.quote,old.quote)
    if(s.student)assert.notEqual(s.day,old.day)
   }
-  assert.equal(s.age,age+4)
+  assert.equal(s.age,gender==='M'?26:24)
   assert.equal(s.m,1)
   assert.equal(s.student,false)
   assert.equal(s.ph,'search')
   assert.match(s.note,/졸업/)
   assert.ok(advance(s,0,()=>0).co!==null)
  }
+})
+test('direct employment route starts at 22 for men and 20 for women',()=>{
+ for(const [gender,age] of [['M',22],['F',20]]){
+  const s=create('QA',gender,false,()=>0)
+  assert.equal(s.age,age)
+  assert.equal(s.student,false)
+  assert.equal(s.m,1)
+  assert.ok(validSave(s))
+ }
+})
+test('male students from the old release keep academic progress on the corrected timeline',()=>{
+ const old={...create('QA','M',true,()=>0),age:29,m:10,graduate:30,cash:840}
+ const s=upgrade(old)
+ assert.deepEqual([s.age,s.m,s.graduate,s.cash,s.day],[23,10,24,840,old.day])
+ assert.equal(upgrade(s),s)
+ assert.match(advance(s,0,()=>0).note,/군 복무 2년/)
+ assert.equal(advance(s,0,()=>0).age,26)
+ const employed={...old,student:false,co:0,ph:'daily'}
+ assert.equal(upgrade(employed),employed)
 })
 test('existing students preserve the active card, stats and date on upgrade',()=>{
  const saved={...create('김','F',true,()=>0),campusQuarterly:undefined,m:5,policy:3,day:21}
