@@ -39,6 +39,16 @@ test('final layoff and early exit are not wins',()=>run(`
  s.age=42;fin('retire');assert.equal(s.end,'early');assert.equal(s.won,false)
 `))
 test('140 quarters to retirement',()=>run(`
- s.co=6;for(let i=0;i<35;i++){for(let q=0;q<4;q++)act(5);afterReview();if(s.ph==='career')fy()}
+ s.co=6;for(let i=0;i<35;i++){for(let q=0;q<4;q++)act(5);afterReview();if(s.ph==='milestone')decide(0)}
  assert.equal(s.turns,140);assert.equal(s.age,60);assert.equal(s.won,true)
+`))
+
+test('first review leads directly to year two, without consuming a quarter',()=>run(`
+ for(let i=0;i<4;i++)act(5)
+ afterReview();assert.equal(s.age,26);assert.equal(s.ph,'milestone');decide(1)
+ assert.equal(s.ph,'play');assert.equal(s.m,1);assert.equal(s.turns,4);assert.equal(s.records.length,1)
+`))
+test('finished legacy year continues in the second year',()=>run(`
+ legacy={m:13,cash:1440,v:[70,65,45,60]};resumeLegacy()
+ assert.equal(s.age,26);assert.equal(s.pro,65);assert.equal(s.cash,1440);assert.equal(s.turns,4)
 `))
