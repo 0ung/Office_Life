@@ -1,0 +1,19 @@
+[Unit]
+Description=Office Life game API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/office-api
+EnvironmentFile=/etc/office-api.env
+ExecStart=/usr/local/bin/office-node api/server.mjs
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
