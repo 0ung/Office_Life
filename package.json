@@ -1,0 +1,31 @@
+{
+  "name": "office-life",
+  "version": "1.0.0",
+  "description": "[게임 시작](https://koreastatus.com/) · [배포 상태](https://github.com/0ung/Office_Life/actions)",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0ung/Office_Life.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/0ung/Office_Life/issues"
+  },
+  "homepage": "https://github.com/0ung/Office_Life#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
