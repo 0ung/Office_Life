@@ -104,6 +104,9 @@ i{height:12px;mask:repeating-linear-gradient(90deg,black 0 7px,transparent 7px 9
 #profile input,#profile select{font-weight:400}
 #info .row{flex-wrap:wrap}
 @media(max-width:380px){#info .row{font-size:14px}button small{font-size:12px}#date{font-size:13px}h1{font-size:18px}#stats{gap:6px 10px}#stats .row{font-size:14px;gap:3px}#top{padding:12px}}
+#scene button small{white-space:normal;line-height:1.5;overflow-wrap:anywhere}
+#scene.play button:not(.primary){flex-direction:column;align-items:flex-start;gap:5px}
+#scene.play button small{text-align:left;font-size:12px}
 </style></head>
 <body>
 <script>
@@ -126,7 +129,32 @@ const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),P=a=>a[
 const HK='worker-lives-v1',SK='worker-life-save-v1';
 const RANKS=['사원','주임','대리','과장','차장','부장','이사','상무','전무','부사장','대표이사'],REQ=[1,2,2,3,3,3,3,3,3,4];
 // 이름, 연봉배율, 업무강도, 성장배율, 연간 구조조정 확률(%), 설명
-const CO=[['영세기업',.8,1.25,.9,10,'연봉↓ 강도↑ 불안정'],['중소기업',.95,1.1,1,5,'무난한 균형'],['스타트업',.95,1.35,1.4,12,'성장↑↑ 강도↑↑ 불안'],['중견기업',1.1,1,1,3,'안정적인 균형'],['대기업',1.4,1.1,1.1,1.5,'연봉·안정↑ 강도 조금↑'],['외국계',1.6,1,1.1,4,'연봉↑↑ 균형'],['공기업',1.1,.85,.8,.5,'칼퇴·안정, 성장은 느림']];
+const CO=[
+ ['영세기업',.83,.85,1,9,'낮은 강도 · 승진 +20%p · 고용 불안'],
+ ['중소기업',.97,1,1.15,5,'승진 +15%p · 실무 성장 1.15배'],
+ ['스타트업',1,1.25,1.7,11,'전문성 1.7배 · 폐업 위험'],
+ ['중견기업',1.1,1,1,3,'표준 강도 · 안정적인 고용'],
+ ['대기업',1.42,1.6,1,4,'업무 부담 1.6배 · 승진 −15%p'],
+ ['외국계',1.52,1.4,1.2,9,'높은 연봉 · 감원 위험 · 승진 −10%p'],
+ ['공기업',1.04,.76,.8,.5,'낮은 부담 · 느린 성장 · 승진 −12%p']
+]
+const promo=[20,15,5,0,-15,-10,-12]
+function hiring(c){
+ const a=s.ch,skill=[a.pro,a.pol+5,a.com][a.role||0]
+ const merit=Math.round((Number(a.gpa)-3.5)*15+(a.toeic-750)/20+(skill-22)*1.2)
+ return c===0?100:cl([100,83,68,45,12,8,20][c]+merit+(s.prep||0),3,97)
+}
+function markets(){
+ s.market=CO.map((row,i)=>[i,Math.round(320*row[1]*(.94+Math.random()*.12))*10])
+ s.ph='apply';s.rejected=[];s.prep=0
+}
+function applyTo(i){
+ if(s.ph!=='apply'||s.rejected.includes(i)||(i!==0&&(s.ch.cash<60||s.rejected.length>=2)))return
+ const pct=hiring(i)
+ if(R(100)<pct){s.of=[s.market[i]];s.ph='offers';L(CO[i][0]+' 합격! · 합격률 '+pct+'%');return}
+ s.rejected.push(i);s.prep+=6;s.ch.cash-=60
+ L(CO[i][0]+' 불합격 · 구직비 −60만 · 다음 면접 +6%p')
+}
 const TR=[['타고난 개발자','전문성 성장 +30%'],['사내 정치의 달인','상사 호감 획득 +40%'],['월급 루팡','스트레스 증가 -30%'],['프로 이직러','이직 연봉 상승 증가'],['유리멘탈','스트레스 증가 +30%'],['워커홀릭','업무 성과 +30%, 체력 소모 증가'],['발표 공포증','발표 이벤트 실패 확률↑'],['창업가 기질','창업 성공률 +15%p']];
 const AC=[['업무 집중','성과↑ 체력↓ 스트레스↑',{perf:9,pro:1,hp:-6,st:8,boss:2}],['자기계발','전문성↑',{pro:5,hp:-3,st:3,perf:1}],['인간관계','소통·처세·상사호감↑',{com:2,pol:3,boss:4,st:-3,cash:-10,perf:1}],['이직 준비','이직 가능성↑',{jp:12,pro:1,st:2,perf:1}],['재테크','자산이 오르거나 내려요',0],['휴식','체력·멘탈 회복',{hp:12,st:-12}]];
 const EV=[
@@ -143,6 +171,65 @@ const EV=[
 const END={out:['구직 중 60세','마지막까지 도전했지만 재직 중 정년을 맞지 못했어요.'],empty:['생활비 바닥','구직 기간에 쓸 자금이 다 떨어졌어요.'],early:['자유를 선택한 날','정년 전에 스스로 은퇴했어요.'],myth:['👑 샐러리맨의 신화','대표이사의 자리까지 올랐어요. 이번 생은 전설입니다.'],house:['🏠 건물주','월세 받는 삶이 시작돼요. 자산 10억 이상으로 은퇴.'],fire:['💰 파이어족','자산을 넉넉히 모으고 회사를 떠났어요.'],legend:['🧑‍💻 전설의 전문가','전문성이 최고 경지에 올랐어요. 업계가 당신을 기억합니다.'],bal:['🌴 워라밸의 달인','낮은 스트레스와 튼튼한 체력으로 행복하게 은퇴했어요.'],guard:['🪑 만년 과장','과장 언저리에서 정년을 맞았어요. 그래도 끝까지 버텼습니다.'],ok:['🕊️ 무사히 정년퇴직','큰 파도 없이 정년까지 완주했어요.'],burn:['🔥 번아웃','몸과 마음이 한계를 넘었어요. 휴직계를 냅니다.'],uni:['🦄 유니콘 창업자','창업이 대박 났어요. 기업가치 1조 원!'],sm:['🏢 작은 회사 사장님','작지만 내 회사. 직원 몇 명과 열심히 굴러가요.'],chk:['🐔 치킨집 사장님','창업은 쓰라렸고, 결국 치킨집을 열었어요. 맛은 보장.']};
 const LB={pro:'전문성',com:'소통',pol:'처세',hp:'체력',st:'스트레스',boss:'상사호감',perf:'성과',jp:'이직준비',cash:'자산',sal:'연봉'};
 const NM=['김','이','박','최','정','강','조','윤'],NM2=['코딩','하루','도윤','서연','민준','지우','현우','예린'];
+// Append only: saved games refer to events by index.
+const chains={}
+function story(title,body,a,x,b,y,when=()=>true){
+ EV.push([title,body,[[a,x],[b,y]],0,when])
+ return EV.length-1
+}
+const junior=story('점심시간의 빈자리','혼자 밥 먹는 인턴이 보인다. 오후 보고서도 아직 백지다.','같이 먹자고 한다',{com:5,cash:-4},'보고서를 완성한다',{perf:8,st:3},()=>s.age<35)
+const favor=story('기억하고 있었습니다','그때 같이 밥 먹은 인턴이 거래처 담당자가 됐다. 급한 견적이 필요하단다.','밤새 제안서를 쓴다',{perf:22,hp:-10},'이직 자리를 물어본다',{jp:24})
+const bug=story('퇴근 3분 전의 오류','결제 금액 끝에 0이 하나 더 붙었다. 테스트 서버라고 믿고 싶다.','긴급 점검을 건다',{hp:-9,pro:5},'담당자에게 인계한다',{com:3,boss:-4},()=>!s.ch.role)
+const bounty=story('장애 보고서의 반전','지난번 점검 덕분에 대규모 환불을 막았다. 포상 방식을 골라 달란다.','현금으로 받는다',{cash:250},'특별 휴가를 쓴다',{hp:28,st:-18})
+const patent=story('서랍 속 아이디어','낙서처럼 쓴 아이디어가 사내 공모전 주제와 딱 맞는다.','시제품을 만든다',{cash:-80,pro:7},'팀 회의에 공유한다',{com:4,perf:6})
+const payout=story('특허료 첫 입금','당신의 시제품이 해외에서 팔린다. 회사가 두 가지 계약을 제시한다.','일시금을 받는다',{cash:600},'연봉에 반영한다',{salp:5})
+const mentor=story('퇴사하는 선배','선배가 퇴사 전 마지막 저녁을 청했다. 마감까지 세 시간.','송별회를 준비한다',{cash:-30,com:7},'인수인계부터 챙긴다',{pro:5,perf:5})
+const partner=story('선배의 명함','송별회에서 만난 선배가 창업했다. 첫 고객을 찾고 있다.','구매팀을 연결한다',{boss:6,perf:12},'주말에 컨설팅한다',{cash:320,hp:-8})
+for(const [a,b] of [[junior,favor],[bug,bounty],[patent,payout],[mentor,partner]]){
+ chains[a]=b;EV[b][4]=()=>false
+}
+story('기획서 87번째 수정','대표가 처음 버전이 좋았다고 한다.','원본을 꺼낸다',{perf:10,st:6},'결정권자를 한 방에 모은다',{pol:7,hp:-4},()=>s.ch.role===1)
+story('계약서의 빈칸','고객이 단가를 낮추면 오늘 도장을 찍겠다고 한다.','물량 보장을 요청한다',{perf:12,st:7},'마진을 지킨다',{boss:7,perf:-4},()=>s.ch.role===2)
+story('장부에 없는 야근','새벽 두 시. 택시비 지원은 자정까지였다.','택시를 잡는다',{cash:-6,hp:9},'첫차까지 버틴다',{hp:-8,perf:8},()=>s.hp<55)
+story('단체 채팅방 탈출','휴일에 울리는 메신저. 목 뒤가 뻣뻣해진다.','알림을 끈다',{st:-18,boss:-5},'업무 시간을 제안한다',{pol:6,com:4},()=>s.st>=45)
+story('전세 계약 만료','집주인이 보증금을 올리겠다고 한다.','회사 근처로 이사',{cash:-280,hp:20},'통근 버스를 알아본다',{st:5,cash:40},()=>s.cash>=300)
+story('상환일의 문자','은행에서 학자금 조기 상환을 권유한다.','절약 모드 돌입',{cash:90,st:7},'주말 단기 강의',{cash:160,hp:-9},()=>s.debt>0)
+story('스톡옵션 대신 월급','대표가 다음 투자 라운드를 기다려 달란다.','현금 보너스 요구',{cash:130,boss:-6},'팀의 신뢰를 얻는다',{boss:11,st:6},()=>s.co===2)
+story('본사 감사단 방문','감사팀이 3년 전 파일을 찾는다.','문서 전수 조사',{hp:-8,perf:13},'전임자에게 전화',{com:5,cash:-10},()=>s.co>=3)
+story('사장님 옆자리','옆자리 사장이 원가표를 보여주며 의견을 묻는다.','원가 개선 제안',{perf:10,st:5},'연봉부터 협상',{salp:3,boss:-6},()=>s.co<3)
+story('노트북의 마지막 숨','저장 직전에 파란 화면이 떴다.','기억으로 복구한다',{hp:-5,pro:6},'발표를 미룬다',{perf:-4,st:-7})
+story('눈 내리는 출근길','지하철이 멈췄다. 첫 회의까지 20분.','카페에서 원격 접속',{cash:-2,perf:4},'동료와 합승',{com:6,hp:-3})
+story('휴게실의 소문','팀 이동 명단에 내 이름이 있다는 소문이 돈다.','조용히 정보를 모은다',{pol:6,st:4},'상사에게 직접 묻는다',{boss:4,jp:7})
+story('사내 강사 모집','후기가 전 직원에게 공개되는 특강이다.','강단에 선다',{com:9,hp:-6},'자료를 제작한다',{pro:5,perf:4})
+story('책상 위 꽃다발','상도 못 받았는데 내 자리로 꽃이 왔다. 옆 팀 수상자와 동명이인이다.','축하하며 전달',{com:6},'시상식 진행을 돕는다',{boss:6,hp:-3})
+story('팀 예산이 남았다','오늘 안에 결재가 나야 한다.','교육비를 신청한다',{pro:6},'팀용 장비를 산다',{perf:9,com:2},()=>s.m===4)
+story('동료의 육아휴직','세 달간 업무를 나눌 사람이 필요하다.','핵심 고객을 맡는다',{perf:16,hp:-8},'일정을 재편한다',{pol:6,st:-4})
+story('사내 운동회','계주 마지막 주자가 발목을 삐었다.','대타로 뛴다',{hp:-7,boss:9},'응원단을 이끈다',{com:6,st:-4})
+story('신규 지점 개설','낯선 도시에서 3개월간 근무할 사람을 찾는다.','파견 수당 받기',{cash:250,st:10},'본사 업무 대행',{perf:10,hp:-6})
+story('외부 강연 제안','경력 이야기를 해 달라는 모교의 연락이다.','강연료를 받는다',{cash:120,com:4},'취준생을 멘토링한다',{com:8,st:-6},()=>s.age>=30)
+story('동기와 단 한 자리','승진 후보가 둘로 좁혀졌다.','실적 공개 경쟁',{perf:17,st:9},'공동 성과로 보고',{boss:6,com:6},()=>s.age>=30)
+story('10년 전의 내 코드','오래된 업무 도구 제작자가 바로 나였다.','새로 만든다',{pro:8,hp:-7},'유지보수를 가르친다',{com:6,perf:6},()=>s.age>=35)
+story('빈 팀장석','팀장이 갑자기 파견을 갔다.','직무 대행',{perf:19,st:12},'업무를 분배한다',{pol:9,com:4},()=>s.rk>=2)
+story('인사위원회의 부탁','후배의 승진 추천서를 써 달라는 요청이다.','직접 면담한다',{com:7,hp:-3},'수치로 설득한다',{perf:8,pol:4},()=>s.rk>=3)
+story('직함 없는 명함','직급 대신 영어 이름을 쓰자는 공지가 떴다.','먼저 바꾼다',{com:9},'고객용 명함은 유지',{boss:5,pol:6},()=>s.age>=40)
+story('해외 계약의 시차','계약 상대는 우리 시간 새벽에 일한다.','직접 협상한다',{hp:-11,cash:350},'현지 파트너를 구한다',{perf:11,com:4},()=>s.age>=40)
+story('은퇴 설계 교실','동료들이 연금 계산기를 돌리기 시작했다.','세미나 참석',{st:-12},'재취업 과정을 듣는다',{jp:22},()=>s.age>=45)
+story('직무 전환 권고','인사팀이 장기근속자를 대상으로 직무 전환을 제안한다.','새 자격을 딴다',{pro:12,st:6},'핵심 고객을 지킨다',{perf:12,boss:5},()=>s.age>=45)
+story('희망퇴직 설명회','참석자 명단이 부장에게 전달된다는 소문이 있다.','조건부터 듣는다',{jp:25,boss:-5},'잔류 의사를 밝힌다',{boss:10,st:4},()=>s.age>=50)
+story('사내 역사관','창립 기념 전시회에 첫 출근 사진을 써도 되냐고 묻는다.','인터뷰까지 한다',{com:10,boss:6},'추억을 정리한다',{st:-16},()=>s.age>=50)
+story('마지막 장기근속 포상','기념패 뒤에 선택권이 한 장 붙어 있다.','여행권',{hp:22,st:-16},'순금 기념품',{cash:450},()=>s.age>=55)
+story('내 자리를 이어받을 사람','후임이 서랍 속 낡은 업무 노트를 발견했다.','그동안의 실수를 공유',{com:12,st:-8},'매뉴얼로 남긴다',{perf:18,hp:-4},()=>s.age>=55)
+function drawEvent(){
+ const seen=s.seen??=EV.map((e,i)=>s.log.some(line=>line.includes(e[0]+' → '))?i:-1).filter(i=>i>=0)
+ const due=(s.pending||[]).find(x=>x.turn<=s.turns&&!seen.includes(x.id))
+ if(s.turns<(s.nextEvent||0)||(!due&&Math.random()>=.35))return false
+ const pool=EV.map((_,i)=>i).filter(i=>!seen.includes(i)&&i!==s.le&&(EV[i][3]||0)<=s.rk&&(!EV[i][4]||EV[i][4]()))
+ const special=pool.filter(i=>EV[i][4])
+ const id=due?due.id:P(special.length&&R(100)<55?special:pool)
+ if(id===undefined)return false
+ s.ev=s.le=id;seen.push(id);s.nextEvent=s.turns+2;s.ph='event'
+ return true
+}
 function gen(){return{name:P(NM)+P(NM2),sc:P(['수도권 4년제','지방 국립대','서울 상위권','전문대']),mj:P(['컴퓨터공학','경영학','산업공학','전자공학','디자인','통계학']),gpa:(3+R(14)/10).toFixed(1),toeic:600+R(30)*10,per:P(['완벽주의자','낙천가','신중파','도전파']),tr:[...TR].sort(()=>Math.random()-.5).slice(0,2).map(x=>x[0]),cash:200+R(30)*10,debt:P([0,1200,1800,2400]),pro:15+R(15),com:15+R(15),pol:10+R(15)}}
 const jobs=[
  {name:'개발',action:1,bonus:{pro:2},tip:'자기계발 시 전문성 추가 성장'},
@@ -209,10 +296,28 @@ const dif=b=>Object.keys(b).map(k=>{const d=s[k]-b[k];return d?LB[k]+(d>0?'+':''
 function mk(f){const cs=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,3);return cs.map(c=>{let v=f?s.sal*f*(CO[c][1]/CO[s.co][1])**.5:3200*CO[c][1];return[c,Math.round(v*(.95+Math.random()*.1)/10)*10]})}
 function start(o){const c=s.ch;Object.assign(s,{ph:'play',co:o[0],sal:o[1],rk:0,yr:0,age:25,m:1,turns:0,pro:c.pro,com:c.com,pol:c.pol,hp:85,st:15,boss:30,perf:0,jp:0,cash:c.cash,debt:c.debt,le:-1,last:0});L('입사! '+CO[o[0]][0]+' 신입사원으로 첫 출근')}
 const seasons=['새해 목표 설정','상반기 프로젝트','하반기 채용 시장','인사평가 D-day']
+function preview(fn){
+ const real=s
+ try{
+  s={...real};const b=snap();fn()
+  return dif(b).replace(/체력/g,'체력 ').replace(/스트레스/g,'스트레스 ')
+ }finally{s=real}
+}
+function baseAction(k){
+ if(k!==4)ap(AC[k][2]);else ap({st:-2,perf:1})
+ ap({perf:6,st:1,hp:-1})
+ if(k===5)ap({hp:9,st:-12})
+ if(s.m===3&&k===3)ap({jp:10})
+ if(s.m===2&&k===0)s.perf=cl(s.perf+4,0,120)
+ if(s.m===1&&k===1)s.pro=cl(s.pro+3)
+ if(job().action===k)ap(job().bonus)
+ if(s.st>=70&&k!==5)ap({perf:-4,hp:-3})
+ if(s.hp<30&&k!==5)ap({st:5})
+}
 function act(k){
  if(s.ph!=='play')return
  s.turns++;const a=AC[k],b=snap();
- ap(a[2]||{cash:Math.round(s.cash*(Math.random()*.15-.05)),st:-2,perf:1});ap({perf:6,st:1,hp:-1});
+ baseAction(k);if(k===4)ap({cash:Math.round(s.cash*(Math.random()*.15-.05))});
  const roll=R(100)
  s.hit=''
  if(k===0){
@@ -220,24 +325,22 @@ function act(k){
   const level=roll<3?4:roll<15?3:roll<odds?2:roll<95?1:0
   s.hit=['대실패','일정 지연','성공','대성공','★ 전설의 프로젝트'][level]
   ap({perf:[-18,-7,8,17,34][level],cash:[0,0,0,100,500][level]})
- }else if(k===5)ap({hp:9,st:-12})
- if(s.m===3&&k===3)ap({jp:10})
- if(s.m===2&&k===0)s.perf=cl(s.perf+4,0,120)
- if(s.m===1&&k===1)s.pro=cl(s.pro+3)
- if(job().action===k)ap(job().bonus);
+ }
  const pay=Math.min(s.debt,60);s.cash+=Math.round(s.sal/4*.86)-390-s.rk*36-pay;s.debt-=pay;s.last=k;
  L(s.age+'세 '+s.m+'분기 · '+(s.hit||a[0])+' / '+dif(b));
  if(s.hp<=0||s.st>=100)return fin('burn');
- if(Math.random()<.4){const ok=EV.map((e,i)=>i).filter(i=>(EV[i][3]||0)<=s.rk&&i!==s.le);s.ev=s.le=P(ok);s.ph='event';return}
+ if(drawEvent())return
  nxt()}
 function nxt(){if(s.m===4)review();else{s.m++;s.ph='play'}}
 function auto(){let n=0;while(s.ph==='play'&&n<4){if(s.hp<30||s.st>70){L('상태가 위험해서 자동 진행을 멈췄어요');break}act(s.last||0);n++;if(s.hit==='★ 전설의 프로젝트')break}}
-function pick(i){const e=EV[s.ev],c=e[2][i],b=snap(),g=c[3]!==undefined;let ok=1;
+function pick(i){
+ if(i===0&&chains[s.ev]!==undefined)(s.pending??=[]).push({id:chains[s.ev],turn:s.turns+4+R(5)})
+ const e=EV[s.ev],c=e[2][i],b=snap(),g=c[3]!==undefined;let ok=1;
  if(g)ok=Math.random()<c[3]-(c[4]&&has('발표 공포증')?.35:0);
  ap(ok?c[1]:c[2]);L(s.m+'분기 · '+e[0]+' → '+c[0]+(g?(ok?' (성공)':' (실패)'):'')+' / '+dif(b));
  if(s.hp<=0||s.st>=100)return fin('burn');nxt()}
 function review(){const sc=cl(Math.round(s.perf*.7+s.boss*.25+s.pro*.15)),g=sc>=85?0:sc>=70?1:sc>=55?2:sc>=40?3:4;let pm=false;s.yr++;
- const chance=s.rk<10&&s.yr>=REQ[s.rk]&&sc>=50?cl(sc-s.rk*4+Math.floor(s.pol/5),10,95):0
+ const chance=s.rk<10&&s.yr>=REQ[s.rk]&&sc>=50?cl(sc-s.rk*4+Math.floor(s.pol/5)+promo[s.co],10,95):0
  const risk=cl(Math.round(CO[s.co][4]+Math.max(0,s.age-43)*.6+(g===4?12:0)-s.jp*.08),1,60)
  const lay=R(100)<risk
  if(!lay&&R(100)<chance){s.rk++;s.yr=0;pm=true}
@@ -287,9 +390,17 @@ function fin(id){s.won=id==='retire'&&s.age===60; if(id==='retire')id=s.won?retE
 function B(t,sm,f,cls){const b=document.createElement('button');b.textContent=t;if(sm){const e=document.createElement('small');e.textContent=sm;b.append(e)}b.onclick=()=>{f();save();render();if(window.scrollY>0)window.scrollTo(0,0)};if(cls)b.className=cls;$('scene').append(b);return b}
 const H=(tag,t,body)=>$('scene').insertAdjacentHTML('beforeend','<div class="quest"><strong>'+tag+'</strong><h2>'+t+'</h2><p>'+body+'</p></div>');
 function hall(){const h=hist();if(h.length)$('scene').insertAdjacentHTML('beforeend','<p class="hl"><b>지난 인생 기록</b><br>'+h.map(x=>'• '+safeName(x[0])+' · '+END[x[1]][0]+' · '+x[2]+'세 '+RANKS[x[3]]).join('<br>')+'</p>')}
-function offers(){const t=s.ph==='offers';H(job().name+' · '+(t?'합격 통보':'새 직장'),'어디로 갈까요?',t?'3곳에서 합격했어요. 회사 성격에 따라 연봉·강도·성장이 달라져요.':'이직·구조조정 후 받은 제안이에요.');
+function offers(){const t=s.ph==='offers';H(job().name+' · '+(t?'합격 통보':'새 직장'),t?'최종 합격!':'어디로 갈까요?',t?'합격한 기업을 눌러 첫 출근을 시작하세요.':'이직·구조조정 후 받은 제안이에요.');
  s.of.forEach(o=>B(CO[o[0]][0]+' · '+CO[o[0]][5],'연봉 '+o[1].toLocaleString()+'만',()=>{if(t)start(o);else{s.co=o[0];s.sal=o[1];s.yr=0;s.jp=0;L('이직 · '+CO[o[0]][0]+' 합류');fy()}}))}
 const V={
+apply(){
+ H('신입 공채 · 자산 '+s.ch.cash+'만 원',s.rejected.length===2?'공채 마감 · 바로 입사 가능':'면접 기회 '+(2-s.rejected.length)+'회','합격하면 해당 기업에 입사합니다. 탈락 시 구직비 60만 원, 다음 면접 +6%p. 영세기업은 면접 없이 입사할 수 있어요.')
+ s.market.forEach(([i,salary])=>{
+  if(s.rejected.length>=2&&i!==0)return
+  const failed=s.rejected.includes(i)
+  B(CO[i][0]+' · '+(failed?'탈락':hiring(i)+'%'),'연봉 '+salary.toLocaleString()+'만 · '+CO[i][5],()=>applyTo(i)).disabled=failed||i!==0&&(s.ch.cash<60||s.rejected.length>=2)
+ })
+},
 milestone(){const [title,body,...choices]=milestones[s.age]
  H('커리어 전환점 · '+s.age+'세',title,body+'<br>분기를 소모하지 않습니다.')
  choices.forEach((a,i)=>B(a[0],a[1],()=>decide(i)))},
@@ -297,12 +408,12 @@ create(){const c=s.ch;
  if(legacy?.m===13&&legacy.v?.length===4&&legacy.v[3]>0&&Number.isFinite(legacy.cash))
  B('기존 1년 차 기록으로 이어하기','김하루 · 26세 · 중견기업 · 연봉 3,600만 원',resumeLegacy,'primary');H('새로운 인생','입사 지원서',c.sc+' · '+c.mj+' · 학점 '+c.gpa+' / 4.5 · TOEIC '+c.toeic+'<br>성격 '+c.per+' · 시작 자산 '+c.cash+'만 · 학자금 '+c.debt+'만<br>전문성 '+c.pro+' · 소통 '+c.com+' · 처세 '+c.pol);
  c.tr.forEach(t=>$('scene').insertAdjacentHTML('beforeend','<p>✦ <b>'+t+'</b> — '+TR.find(x=>x[0]===t)[1]+'</p>'));
- profile();B('공개채용 지원하기','',()=>{s.of=mk(0);s.ph='offers'},'primary');B('다시 뽑기','다른 인생 보기',()=>{s.ch=gen()});hall()},
+ profile();B('채용 공고 보기','',()=>{markets()},'primary');B('다시 뽑기','다른 인생 보기',()=>{s.ch=gen()});hall()},
 offers,offers2:offers,
 search(){H('실직 · '+s.reason,s.gap+1+'분기째 구직 중','매 분기 생활비 390만 원. 불합격 후 자산이 음수가 되면 종료됩니다. 60세 전에 다시 취업하세요.')
  plans.forEach((t,i)=>B(t,i===3?'지출 90만 · 전문성 훈련':'합격 확률 '+odds(i)+'%',()=>search(i)))},
-play(){H(job().name+' · '+job().tip,seasons[s.m-1],['자기계발 시 전문성 +3','업무 집중 시 성과 +4','이직 준비 +10 추가','이번 선택 후 승진과 고용 여부가 결정돼요.'][s.m-1]+'<br>체력 0 또는 스트레스 100이면 종료');AC.forEach((a,k)=>B((job().action===k?'★ ':'▸ ')+a[0],job().action===k?'직무 보너스 · '+['전문성','성과','호감'][s.ch.role||0]:a[1],()=>act(k)));B('연말까지 자동 진행','지난 선택을 반복해요 · 이벤트와 전설 등급에서 멈춤',auto,'primary')},
-event(){const e=EV[s.ev];H('돌발 상황',e[0],e[1]);e[2].forEach((c,i)=>B(c[0],'',()=>pick(i)))},
+play(){H(job().name+' · '+job().tip,seasons[s.m-1],['자기계발 시 전문성 +3','업무 집중 시 성과 +4','이직 준비 +10 추가','이번 선택 후 승진과 고용 여부가 결정돼요.'][s.m-1]+'<br>' +(s.st>=70||s.hp<30?'과로 구간 · 휴식 외 행동에 추가 부담 적용':'체력 0 또는 스트레스 100이면 종료')+'');AC.forEach((a,k)=>B((job().action===k?'★ ':'▸ ')+a[0],preview(()=>baseAction(k))+(k===0?' · 결과별 성과 변동':k===4?' · 투자 변동':''),()=>act(k)));B('연말까지 자동 진행','지난 선택을 반복해요 · 이벤트와 전설 등급에서 멈춤',auto,'primary')},
+event(){const e=EV[s.ev];H(Object.values(chains).includes(s.ev)?'그날의 선택이 돌아왔다':'돌발 상황',e[0],e[1]);e[2].forEach((c,i)=>B(c[0],(c[3]!==undefined?Math.round(100*(c[3]-(c[4]&&has('발표 공포증')?.35:0)))+'% · ':'')+preview(()=>ap(c[1]))+(c[2]?' / 실패 '+preview(()=>ap(c[2])):'')+(i===0&&chains[s.ev]?' · 후속 이야기':''),()=>pick(i)))},
 review(){const r=s.rv;H('연말 심사 · 승진 '+(r.chance||0)+'% · 실직 위험 '+(r.risk||0)+'%','종합 '+r.sc+'점 · '+'SABCD'[r.g]+'등급','연봉 '+(r.rs?'+'+r.rs+'%':'동결')+(r.pm?'<br>🎉 '+RANKS[s.rk]+' 승진! 연봉 추가 +8%p':'')+(r.lay?'<br>⚠ 이번 인사에서 일자리를 잃었어요.':''));
  B(r.lay?(s.age>=59?'최종 결산':'퇴직 정산 후 구직 시작'):s.age>=59?'정년퇴직 · 인생 결산':(s.age-23)+'년 차 시작 →',r.lay?'퇴직금 '+Math.round(s.sal/12)+'만 원':s.age>=59?'60세 완주':(s.age+1)+'세 · 계속 근무',afterReview,'primary')
  if(!r.lay&&s.age<59)B('다른 진로 검토','이직 · 창업 · 조기 은퇴',()=>s.ph='career')},
