@@ -52,3 +52,27 @@ test('finished legacy year continues in the second year',()=>run(`
  legacy={m:13,cash:1440,v:[70,65,45,60]};resumeLegacy()
  assert.equal(s.age,26);assert.equal(s.pro,65);assert.equal(s.cash,1440);assert.equal(s.turns,4)
 `))
+
+test('two failed interviews leave a guaranteed fallback',()=>run(`
+ s.ch.cash=200;markets();Math.random=()=>.999
+ assert.ok(hiring(4)<hiring(1));applyTo(4);applyTo(4);assert.equal(s.ch.cash,140)
+ applyTo(5);applyTo(1);assert.equal(s.rejected.length,2);assert.equal(s.ch.cash,80)
+ applyTo(0);assert.equal(s.ph,'offers');assert.equal(s.of[0][0],0)
+`))
+test('unique events across a lifetime and no back-to-back draws',()=>run(`
+ Math.random=()=>0;const ids=new Set()
+ for(let q=1;q<=140;q++){
+  s.turns=q;s.age=25+Math.floor((q-1)/4);s.m=(q-1)%4+1
+  if(!drawEvent())continue
+  assert.ok(!ids.has(s.ev));ids.add(s.ev);assert.equal(drawEvent(),false)
+ }
+ assert.ok(ids.size>20)
+`))
+test('mentoring unlocks a later story, not an immediate repeat',()=>run(`
+ s.ev=junior;s.turns=3;s.ph='event';pick(0);assert.equal(s.pending[0].id,favor)
+ s.turns=s.pending[0].turn;assert.ok(drawEvent());assert.equal(s.ev,favor)
+`))
+test('preview keeps state intact and company workload matters',()=>run(`
+ const saved=JSON.stringify(s);preview(()=>baseAction(0));assert.equal(JSON.stringify(s),saved)
+ start([4,4500]);baseAction(0);const stress=s.st;start([1,3100]);baseAction(0);assert.ok(s.st<stress)
+`))
