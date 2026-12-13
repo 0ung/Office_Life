@@ -15,6 +15,7 @@ const paths=[
 ]
 import {directions,options,scenario,advance} from './monthly.mjs'
 import {quotes} from './content.mjs'
+import {careerChanges} from './career-changes.mjs'
 function Effects({s,next}){
  const changes=[...bars,['perf','성과'],['prep','합격률'],['cash','자산']].filter(([k])=>next[k]!==s[k])
  return <small className="effects">{changes.map(([k,label])=>{
@@ -47,7 +48,9 @@ function App(){
  const [error,E]=useState('')
  const [notice,notify]=useState('')
  const [legacy,L]=useState(null)
- function accept(data){
+ const [career,setCareer]=useState([])
+ function accept(data,action){
+  setCareer(action?.op==='choose'?careerChanges(s,data.state,action):[])
   P('')
   setGame(data)
   try{localStorage.setItem(key,JSON.stringify(data.state))}catch{}
@@ -58,7 +61,7 @@ function App(){
    const data=await request(cmd&&{...cmd,id:game.id,rev:game.rev})
    const prev=!cmd&&!data.state&&load()
    if(prev?.name){setGame(data);L(prev)}
-   else{L(null);accept(data)}
+   else{L(null);accept(data,cmd)}
   }catch(e){
    if(e.status===409){
     try{accept(await request());L(null);notify('다른 탭에서 진행한 최신 기록을 불러왔습니다.')}
@@ -88,6 +91,7 @@ function App(){
  <button disabled={!name.trim()} onClick={()=>begin(true)}>대학 진학<small>4년간 역량 성장 · 첫 지원처 7종</small></button></>:<>
  <section id="top"><div id="info"><div className="row"><strong>{s.name} · {employed?firms[s.co]+' '+title(s):s.student?'대학생':'구직 중'}</strong>{jobs[s.job]}</div>
  <div className="money"><span>자산<b>{s.cash.toLocaleString()}만</b></span><span>연봉<b>{s.salary.toLocaleString()}만</b></span><span>성과<b>{s.perf}</b></span></div></div>
+ <div className="career-updates" aria-live="polite" aria-atomic="true">{career.map(({key,label,from,to,tone})=><div key={key} className={'career-update '+tone}><span>{label}</span><strong>{from} → {to}</strong></div>)}</div>
  <div id="stats">{bars.map(([k,l,c])=><div key={k} className={(k==="hp"&&s.hp<=10||k==="stress"&&s.stress>=90)?"danger":""}><div className="row">{l}{(k==="hp"&&s.hp<=10||k==="stress"&&s.stress>=90)&&" ⚠ 위험"}<b>{s[k]}</b></div><i style={{'--c':c,'--v':s[k]+'%',mask:'repeating-linear-gradient(90deg,black 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)'}}/></div>)}</div></section>
  <nav>{['특성 도감','연도별 기록','설정'].map(x=><button key={x} aria-pressed={x===panel} onClick={()=>P(x===panel?'':x)}>{x}</button>)}</nav>
  <article>

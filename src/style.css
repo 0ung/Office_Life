@@ -72,4 +72,10 @@ output{grid-column:1/-1}
  h2{font-size:1.34em}
  nav button{min-height:44px}
  .start aside{margin-bottom:-10px}
-}
+}.career-updates:not(:empty){display:grid;gap:7px;margin:0 0 12px}
+.career-update{padding:8px 10px;border-inline-start:4px solid currentColor;border-radius:6px;line-height:1.38}
+.career-update.up{color:#184bac;background:#edf4ff}
+.career-update.down{color:#a82035;background:#fff1f2}
+.career-update span,.career-update strong{display:block}
+.career-update span{font-size:.85em;font-weight:700}
+.career-update strong{font-size:1.22em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
