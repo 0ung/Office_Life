@@ -1,6 +1,6 @@
 export const employers=['동네상사','한빛산업','모먼트랩','다온정밀','청명그룹','노스랩','도시공사']
 export const policies=[
- '기본 성과가 10 이상인 선택에 성과 +3',
+ '큰 실적을 내는 선택에 성과 보너스',
  '전문성을 올리는 선택에 전문성 +1',
  '사회성을 올리는 선택에 사회성 +1',
  '이직 제안에 현재 연봉의 8% 추가',
@@ -17,7 +17,7 @@ export function effects(s,o,index){
  if(e.perf>0){
   const base=e.perf,focus=base>=10&&plan===0?3:0
   e.perf=Math.max(0,base+work+focus-fatigue)
-  notes.push('성과 기본 '+base+(work?' + 전문성 '+work:'')+(focus?' + 업무 집중 3':'')+(fatigue?' − 스트레스 '+fatigue:''))
+  notes.push(['전문성 보너스'.repeat(work?1:0),focus?'업무 집중 보너스':'',fatigue?'스트레스 감점':''].filter(Boolean).join(' · ')||'성과 상승')
  }
  for(const [k,n,label] of [['pro',1,'자기계발'],['social',2,'인맥 관리'],['hp',5,'휴식']]){
   if(!(e[k]>0))continue

@@ -121,18 +121,18 @@ export function pathScene(s,key){
   return [['단골들의 선주문','거래처의 합작 제안','우리 회사가 팔렸다','새 본부의 주인','이사회에 불려간 날','본사에서 보낸 발령장','사라질 위기의 주민 사업'][s.co],count>=2?org[0]+'을 쌓아 특별한 제안을 받았다.':'특별 제안에 필요한 '+org[0]+'이 '+(2-count)+' 부족하다. 정기 보상은 선택할 수 있다.',list]
  }
  if(key==='return'){
-  const who=role[8]
+  const who=role[7]
   const offers=[option('지금 회사에서 후임을 키운다',{social:5,hp:7,stress:-8},'이직 제안 종료'),option(firms[target]+'에서 새 출발을 한다',{salary:Math.round(s.salary*.15),stress:7},firmsData[target][0]+' 적용',{co:target,flag:'경력 이직'})]
-  if(p.resolved)offers.push(option(role[5+p.track],{perf:16,cash:800,pro:4},'완수한 프로젝트로 해금',{flag:'대표작',reply:role[9+p.track]}))
+  if(p.resolved)offers.push(option(role[5+p.track],{perf:16,cash:800,pro:4},'완수한 프로젝트로 해금',{flag:'대표작',reply:role[8+p.track]}))
   return [who+'의 연락','「'+p.name+'」 '+(p.resolved?'위기를 끝까지 함께했던 인연이 새 제안을 가져왔다.':'당시 일을 넘겨받았던 팀에서 사람을 찾는다.'),offers]
  }
  if(key==='legacy'){
   const options=[option('사내 기록으로 남긴다',{perf:6,stress:-5}),option('내 이름 대신 팀 이름을 올린다',{social:6,hp:6},'공동의 기록',{flag:'팀의 유산'})]
-  if(s.ability>=3||s.flags.includes('대표작'))options.unshift(option(role[5+p.track],{perf:20,cash:1200},'직무 결말 해금',{flag:'직무의 전설',reply:role[9+p.track]}))
+  if(s.ability>=3||s.flags.includes('대표작'))options.unshift(option(role[5+p.track],{perf:20,cash:1200},'직무 결말 해금',{flag:'직무의 전설',reply:role[8+p.track]}))
   if(count>=2&&!s.flags.includes(org[3]))options.push(option(org[1],org[2],org[0]+' 2 사용',{points:-2,flag:org[3],reply:org[4]}))
   return ['내 이름으로 남길 것',p.name+'에서 시작한 일이 마지막 평가에 올랐다. '+role[0]+' 3 또는 대표작이 있으면 나만의 기록을 남길 수 있다.',options]
  }
- if(key==='last')return [[ '마지막으로 닫는 노트북','기획서의 마지막 페이지','마지막 계약서','내 이름으로 온 퇴직 통지','마지막 입고 확인서'][s.job],role[8]+'에게서 퇴직식 전에 꼭 들러 달라는 연락이 왔다.',[
+ if(key==='last')return [[ '마지막으로 닫는 노트북','기획서의 마지막 페이지','마지막 계약서','내 이름으로 온 퇴직 통지','마지막 입고 확인서'][s.job],role[7]+'에게서 퇴직식 전에 꼭 들러 달라는 연락이 왔다.',[
   option('둘이서 조용히 마지막 인사를 나눈다',{social:3,stress:-5}),
   option('팀 전원을 불러 마지막 사진을 찍는다',{hp:3,social:2})]]
  throw new Error('Unknown career event')
@@ -164,8 +164,8 @@ export function pathEnding(s){
   '시차를 맞추느라 해외 팀은 새벽부터 접속해 있었대요.',
   '오늘은 민원 창구 대신 감사 편지함이 꽉 찼습니다.'
  ][s.co]
- if(s.flags.includes('직무의 전설'))return [job[1+k],job[8],job[9+k]+' '+farewell]
+ if(s.flags.includes('직무의 전설'))return [job[1+k],job[7],job[8+k]+' '+farewell]
  if(s.flags.includes(firm[3]))return [firm[3]+'의 마지막 출근',firms[s.co]+' 동료',firm[4]+' 그날의 이야기는 아직도 신입 교육에서 나와요.']
- if(s.flags.includes('팀의 유산'))return [handovers[s.job][s.project.co],job[8],'「'+s.project.name+'」 기록에 제 이름도 올려 주셨죠. '+farewell]
- return [s.project.resolved?handovers[s.job][s.project.co]:job[1+k],job[8],'「'+s.project.name+'」에서 처음 같이 일하던 때가 생각나요. '+farewell]
+ if(s.flags.includes('팀의 유산'))return [handovers[s.job][s.project.co],job[7],'「'+s.project.name+'」 기록에 제 이름도 올려 주셨죠. '+farewell]
+ return [s.project.resolved?handovers[s.job][s.project.co]:job[1+k],job[7],'「'+s.project.name+'」에서 처음 같이 일하던 때가 생각나요. '+farewell]
 }

@@ -214,3 +214,17 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
  #career .compact .guide16{margin-top:7px;padding-top:6px}
  #career .move16{padding:10px}
 }
+#career .jobs16{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#career .jobs16 button,#career .archive button{text-align:center;padding:8px 2px}
+#career .archive{margin-top:22px}
+#career .routes button{flex:1}
+#career .decision h2.minor16{font-size:1em;margin:5px 0;color:#465b80}
+#career .decision p.lead16{font-size:1.32em;font-weight:750;line-height:1.49;margin:10px 0 18px}
+#career .previous{background:#fff3d2;border-left:4px solid orange;border-radius:6px;padding:10px 14px;margin-bottom:16px}
+#career .previous summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#career .previous summary:before{content:"＋ ";font-weight:700}
+#career .previous[open] summary{white-space:normal}
+#career .previous[open] summary:before{content:"− "}
+#career .previous p{font-size:.93em;margin:6px 0}
+#career .meters .danger{color:#af1428}
+@media(max-width:820px){#career .routes button{flex:auto}#career .archive{display:flex;gap:6px}}
