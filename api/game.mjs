@@ -1,3 +1,4 @@
+import {careerStep,newCareer,scene} from '../src/career.mjs'
 import {available} from '../src/engine.mjs'
 import {create,advance,upgrade,permitted} from '../src/monthly.mjs'
 import {randomUUID} from 'node:crypto'
@@ -43,22 +44,23 @@ function columns(s){
  return {character_name:s.name,gender:s.gender,route:s.college?'college':'direct',age:s.age,
  game_month:s.m,phase:s.ph,job_code:String(s.job),company_code:s.co===null?null:String(s.co),
  rank_no:s.rk,hp:s.hp,expertise:s.pro,social:s.social,stress:s.stress,annual_salary:s.salary,
- assets:s.cash,performance:s.perf,state_version:11,snapshot:JSON.stringify(s),ending_code:s.ph==='end'?s.result:null}
+ assets:s.cash,performance:s.perf,state_version:s.version,snapshot:JSON.stringify(s),ending_code:s.ph==='end'?s.result:null}
 }
 export async function play(db,user,cmd){
  const query=async(sql,values)=>(await db.query(sql,values))[0]
  const reject=status=>{throw Object.assign(new Error('request'),{status})}
- if(cmd?.op==='start'||cmd?.op==='import')
+ if(cmd?.op==='try'||cmd?.op==='start'||cmd?.op==='import')
   await query('INSERT INTO players(auth_subject) VALUES (?) ON DUPLICATE KEY UPDATE id=id',[user])
  const [p]=await query('SELECT id,active_run FROM players WHERE auth_subject=? FOR UPDATE',[user])
  const [row]=p?.active_run?await query('SELECT revision,snapshot FROM runs WHERE id=? AND player_id=?',[p.active_run,p.id]):[]
- const old=row?upgrade(row.snapshot):null
+ const old=row?.snapshot.version===13?row.snapshot:row?upgrade(row.snapshot):null
  const current={id:p?.active_run??null,rev:row?.revision??0,state:old??null}
  if(!cmd)return current
  if(cmd.id!==current.id||cmd.rev!==current.rev)reject(409)
  if(!old){
   let s
-  if(cmd.op==='start'&&profile(cmd))s=create(cmd.name.trim(),cmd.gender,cmd.college)
+  if(cmd.op==='try')s=[2,0,0,1].reduce((state,i)=>careerStep(state,i),newCareer('김하루','M',false))
+  else if(cmd.op==='start'&&profile(cmd))s=(cmd.edition===13?newCareer:create)(cmd.name.trim(),cmd.gender,cmd.college)
   else if(cmd.op==='import'&&validSave(cmd.state))s=upgrade({...cmd.state,acquired:cmd.state.version?cmd.state.acquired:{}})
   else reject(400)
   const {insertId:id}=await query('INSERT INTO runs SET ?', {player_id:p.id,...columns(s)})
@@ -69,14 +71,16 @@ export async function play(db,user,cmd){
   await query('UPDATE players SET active_run=NULL WHERE id=?',[p.id])
   return {id:null,rev:0,state:null}
  }
- if(cmd.op!=='choose'||!permitted(old,cmd.choice))reject(400)
- const s=advance(old,cmd.choice)
+ if(cmd.op!=='choose'||!Number.isInteger(cmd.choice))reject(400)
+ const modern=old.version===13
+ if(modern?!scene(old)[2][cmd.choice]&&!(old.ph==='story'&&cmd.choice>=100&&cmd.choice<=105):!permitted(old,cmd.choice))reject(400)
+ const s=modern?careerStep(old,cmd.choice):advance(old,cmd.choice)
  const id=current.id,rev=current.rev+1
  await query('UPDATE runs SET ? WHERE id=? AND revision=?',[{...columns(s),revision:rev},id,current.rev])
  await query('INSERT INTO decisions SET ?',{
   run_id:id,revision:rev,request_id:Buffer.from(randomUUID().replaceAll('-',''),'hex'),
-  month_index:(old.age-20)*12+old.m-1,kind:old.ph,event_code:old.ph==='event'?old.event[0]:old.ph==='daily'?'daily-'+old.day+'-'+rev:null,
-  choice_code:String(cmd.choice),effects:JSON.stringify({note:s.note,cash:s.cash-old.cash,hp:s.hp-old.hp,stress:s.stress-old.stress})})
+  month_index:(old.age-20)*12+old.m-1,kind:modern&&cmd.choice>=100?'policy':old.ph,event_code:old.ph==='event'?old.event[0]:old.ph==='daily'?'daily-'+old.day+'-'+rev:null,
+  choice_code:String(cmd.choice),effects:JSON.stringify({note:modern?s.history[0]?.pick:s.note,cash:s.cash-old.cash,hp:s.hp-old.hp,stress:s.stress-old.stress})})
  if(s.ph==='review'&&old.ph!=='review'){
   await query('INSERT INTO annual_reviews SET ?',{
    run_id:id,age:s.age,grade:s.review.split('점')[0],company_code:String(old.co),

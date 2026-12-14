@@ -1,3 +1,4 @@
+import Career from './Career.jsx'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {draw} from './art.js'
@@ -53,7 +54,7 @@ function App(){
   setCareer(action?.op==='choose'?careerChanges(s,data.state,action):[])
   P('')
   setGame(data)
-  try{localStorage.setItem(key,JSON.stringify(data.state))}catch{}
+  try{localStorage.setItem(key,JSON.stringify(data.state?.version===13?null:data.state))}catch{}
  }
  async function sync(cmd){
   B(true);E('');notify('')
@@ -71,7 +72,7 @@ function App(){
   }finally{B(false)}
  }
  useEffect(()=>{sync()},[])
- useEffect(()=>{draw(s||{m:1})},[s])
+ useEffect(()=>{if(document.querySelector('main canvas'))draw(s||{m:1})},[s])
  const begin=college=>sync({op:'start',name:name.trim(),gender,college})
  const button=(i,text,hint)=><button key={i} onClick={()=>sync({op:'choose',choice:i})}>{text}{hint&&<small>{hint}</small>}</button>
  const phase=s?.ph
@@ -81,6 +82,7 @@ function App(){
  const schoolYear=campusQuarter?s.age-(s.graduate-COLLEGE_YEARS)+1:null
  const reset=()=>sync({op:'reset'})
  const choose=choice=>sync({op:'choose',choice})
+ if(game&&!error&&!legacy&&(!s||s.version===13))return <Career s={s} sync={sync} busy={busy}/>
  return <main style={{fontSize:big?'19px':'16px'}} className={s?"playing":"start"} aria-busy={busy} inert={busy}>
  <aside><canvas width="200" height="60" aria-label="도시가 내려다보이는 사무실"/></aside>
  <header><h1>직장인 키우기</h1><span id="date">{s?s.age+'세 · '+(campusQuarter?quarter+'분기':s.m+'월'):'NEW GAME'}</span></header>
