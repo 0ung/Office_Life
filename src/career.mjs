@@ -1,3 +1,6 @@
+import {effects,policies,employers} from './rules.mjs'
+import {journey,pathScene,applyPath,pathInfo} from './paths.mjs'
+import {jobs} from './engine.mjs'
 import {auditOptions,reviewOptions,counter} from './incident.mjs'
 import {route,special} from './routes.mjs'
 import {start,firms,title} from './engine.mjs'
@@ -45,17 +48,56 @@ export function newCareer(name,gender,college,r=Math.random){
 }
 const money=n=>n.toLocaleString('ko-KR')+'만'
 export const amounts={hp:'체력',stress:'스트레스',pro:'전문성',social:'사회성',cash:'자산',perf:'성과',salary:'연봉'}
+export function startJourney(name,gender,college,r=Math.random){
+ const s=journey(newCareer(name,gender,college,r),r)
+ const offsets=[0,1,2,3,4]
+ for(let i=4;i>0;i--){
+  const j=Math.floor(r()*(i+1))
+  ;[offsets[i],offsets[j]]=[offsets[j],offsets[i]]
+ }
+ s.assignments=offsets
+ return s
+}
+export function tryJourney(r=Math.random){
+ const s=startJourney('김하루','M',false,r)
+ s.deck.splice(2,2,2,3)
+ return [2,0,0,1].reduce((state,i)=>careerStep(state,i,r),s)
+}
 const roles=[['동네상사',0,2700],['한빛산업',1,3200],['모먼트랩',2,3500],['청명그룹',4,5100],['도시공사',6,4000]]
 export function scene(s){
+ const [name,body,choices]=rawScene(s)
+ if(!s.journey)return [name,body,choices]
+ if(s.ph==='plan')return [name,'하나를 정하면 계속 적용됩니다. 진행 중에도 시간 소모 없이 바꿀 수 있어요.',choices.map((o,i)=>({...o,cost:policies[i]}))]
+ if(s.ph!=='story')return [name,body,choices]
+ return [name,body,choices.map((o,i)=>effects(s,o,i))]
+}
+function rawScene(s){
  const option=(text,e={},cost='',flag='')=>({text,e,cost,flag})
  if(s.ph==='school'){
  const [name,body]=collegeTopics[s.age-s.origin]
  return [name,body,[option('전공 실습에 집중한다',{pro:7,hp:-4}),option('동아리와 팀 활동에 참여한다',{social:7,stress:4}),option('아르바이트로 목돈을 모은다',{cash:250,hp:-6})]]
  }
+ if(s.ph==='hire'&&s.journey){
+  const offers=s.college?[roles[2],['다온정밀',3,4100],roles[3],['노스랩',5,4800],roles[4]]:roles.slice(0,3)
+  return ['첫 번째 출근지','합격한 공고마다 직무와 회사에서 쌓을 수 있는 경험이 달라요.',offers.map(([name,co,salary],i)=>{
+   const job=s.assignments[i],info=pathInfo({...s,job,co})
+   return {...option(name+' · '+jobs[job],{salary},firms[co]+' · '+info.job+' / '+info.resource),co,job}
+  })]
+ }
  if(s.ph==='hire')return ['첫 번째 출근지','최종 합격한 회사에서 한 곳을 고르세요. 입사 후에도 이직할 기회가 있습니다.',roles.filter((_,i)=>s.college?i>=2:i<3).map(([company,co,salary])=>({...option(company+' · '+firms[co],{salary},['대표와 직접 협상','거래처 경험','스톡옵션 기회','','순환 근무','','안정적인 고용'][co]||'높은 연봉 성장'),co}))]
  if(s.ph==='plan')return ['일하는 방식을 정하세요','입사 후에도 방침을 바꿀 수 있어요. 방침 변경으로 시간이 흐르지 않습니다.',plans.map((x,i)=>option(x,{},['책임을 맡을 때 성과 증가','난제 해결 시 전문성 보너스','관계 조율 시 사회성 보너스','이직 연봉 협상 우대','생활비 절약','휴식 시 추가 회복'][i]))]
  if(s.ph==='end')return [s.result,'',[]]
  const j=s.deck?.[s.turn]??s.turn,has=f=>s.flags.includes(f)
+ if(typeof j==='string'){
+  const [name,body,options]=pathScene(s,j)
+  if((s.hp<=10||s.stress>=90)&&!options.some(o=>o.e.hp>0&&o.e.stress<0)){
+   const recovering=option('동료에게 도움을 청하고 회복한다',{hp:9,stress:-14},'이번 성과 포기')
+   if(j==='pitch')recovering.project={...options[0].project}
+   if(j==='test')recovering.resolved=false
+   options.push(recovering)
+  }
+  return [name,body,options]
+ }
  if(j===2&&s.deck)return ['딱 한 줄이 틀렸다','지우가 만든 견적서입니다. 수량 × 단가와 맞지 않는 합계를 눌러 고치세요.',auditOptions(s)]
  if(j===3&&s.caseFile)return ['내 이름을 지운 사람','지난번 지우와 따낸 계약이 팀장 단독 성과로 올라왔다. 대표가 수상자를 부르기 직전이다.',reviewOptions(s)]
  if(j===18&&has('공동 수상'))return ['지우에게서 스카우트가 왔다','그날 공동 수상한 지우가 이제 다른 회사의 본부장이다. “선배님, 이번엔 제가 모셔도 될까요?”',[
@@ -93,8 +135,9 @@ export function scene(s){
  }else list=[option(a,{cash:-600,hp:-9,pro:3},'초기 비용 지출','시험 납품'),option(b,{stress:-6},'이번 주문 종료')]
  }
  if([7,20,21].includes(j)){
- const co=s.co===3?5:3
- list=[option(a,{perf:15,hp:-10,stress:8,salary:450},'외부 제안 종료','승진'),{...option(b,{salary:Math.round(s.salary*(s.policy===3?.28:.2)),stress:10},'기존 팀과 작별','이직'),co},rest]
+ const co=s.journey?(s.co+1+(s.offer+s.turn)%6)%7:s.co===3?5:3
+ if(s.journey)b+=' · '+firms[co]
+ list=[option(a,{perf:15,hp:-10,stress:8,salary:450},'외부 제안 종료','승진'),{...option(b,{salary:Math.round(s.salary*(!s.journey&&s.policy===3?.28:.2)),stress:10},'기존 팀과 작별','이직'),co},rest]
  }
  if([8,13,21].includes(j)&&has('후배의 신뢰')){
  body+=' 3년 차에 가르친 후배가 지원을 자청했다.'
@@ -102,7 +145,13 @@ export function scene(s){
  }
  if([10,14,19].includes(j))list=[list[0],option(b,{hp:12,stress:-12},'이번 실적 포기')]
  if(j===16){
- const price=has('시험 납품')?2500:4500
+ if(s.journey){
+  name=['퇴근 후 만든 프로그램','시제품에서 독립 브랜드로','첫 대리점의 열쇠','채용 대행 의뢰서','내 이름을 건 유통사'][s.job]
+  a=['독립 개발자로 유료 서비스를 연다','직접 제품을 출시한다','내 영업소를 차린다','인재 소개 회사를 세운다','공동 구매 사업을 시작한다'][s.job]
+  b=['사내 기술 책임자로 남는다','다음 제품을 맡는다','팀의 핵심 고객을 지킨다','직원 교육을 맡는다','공장의 공급망을 지킨다'][s.job]
+ }
+ const price=has('독립 고객 확보')?1200:has('시험 납품')?2500:4500
+ if(has('독립 고객 확보'))body='이전에 확보한 고객이 첫 주문을 약속했다. 초기비용이 1,200만 원으로 줄었다.'
  list=[option(b,{perf:10,stress:4},'독립 기회 종료'),rest]
  if(s.cash>=price+960)list.unshift(option(a,{cash:-price},'급여 종료 · 엔딩','창업'))
  else body+=' 준비 자금 '+money(price+960)+' 원이 부족해 이번에는 회사를 유지해야 한다.'
@@ -114,6 +163,7 @@ export function scene(s){
  if((s.hp<=10||s.stress>=90)&&!list.some(o=>o.e.hp>0&&o.e.stress<0))list.push(rest)
  return [name,body,list.map(o=>{
  const e={...o.e}
+ if(s.journey)return o
  if(s.policy===0&&e.perf>=10)e.perf+=3
  if(s.policy===5&&e.hp>0)e.hp+=3
  for(const k of ['social','pro'])if(e[k]){
@@ -144,12 +194,14 @@ export function careerStep(s,i,r=Math.random){
   }
   o.cost=ok?'확정 보상 대신 도전':'확정 보상 포기'
  }
- if(s.ph==='story'&&s.turn===0&&o.flag==='동기의 신뢰')o.reply='“이 빚은 꼭 갚을게.” 동기가 어제 회의 녹취를 보내왔다.'
- if(s.ph==='story'&&s.turn===1&&i===2)o.reply='“그때 분명히 승인하셨잖아요.” 동기가 녹취를 틀자 회의실이 조용해졌다.'
+ if(s.ph==='story'&&o.flag==='동기의 신뢰')o.reply='“이 빚은 꼭 갚을게.” 동기가 어제 회의 녹취를 보내왔다.'
+ if(s.ph==='story'&&s.deck?.[s.turn]===1&&i===2)o.reply='“그때 분명히 승인하셨잖아요.” 동기가 녹취를 틀자 회의실이 조용해졌다.'
  for(const [k,v] of Object.entries(o.e))t[k]+=v
  for(const k of ['hp','stress','pro','social'])t[k]=Math.min(100,Math.max(0,t[k]))
  if(o.co!=null)t.co=o.co
  if(o.flag)t.flags.push(o.flag)
+ if(o.job!=null)t.job=o.job
+ applyPath(t,s,o)
  const gain=Object.entries(o.e).filter(([k,v])=>k==='stress'?v<0:v>0).map(([k,v])=>amounts[k]+' '+(v>0?'+':'')+v).join(' · ')
  const loss=Object.entries(o.e).filter(([k,v])=>k==='stress'?v>0:v<0).map(([k,v])=>amounts[k]+' '+(v>0?'+':'')+v).join(' · ')
  const record={reply:o.reply||'',age:s.age,name,pick:o.text,gain:gain||o.flag||'현재 생활 유지',loss:[loss,o.cost].filter(Boolean).join(' · ')||'다른 기회 포기',delta:[gain,loss].filter(Boolean).join(' · '),weight:Math.abs(o.e.salary||0)+Math.abs(o.e.cash||0)+(o.flag?100:0)}
@@ -168,7 +220,7 @@ export function careerStep(s,i,r=Math.random){
  }
  const finish=result=>{t.result=result;t.ph='end';if(o.flag==='창업'||o.flag==='은퇴'){t.co=null;t.salary=0;t.peak=record}}
  if(t.hp<=0||t.stress>=100)finish('번아웃')
- else if(o.flag==='창업')finish(s.flags.includes('시험 납품')?'작은 회사 사장님':'나의 첫 창업')
+ else if(o.flag==='창업')finish(s.journey?['내 이름으로 출시한 첫 서비스','진열대 위의 내 브랜드','첫 영업소의 불을 켰다','인재를 잇는 회사','작은 창고에서 시작한 유통사'][s.job]:s.flags.includes('독립 고객 확보')?'첫 고객과 세운 회사':s.flags.includes('시험 납품')?'작은 회사 사장님':'나의 첫 창업')
  else if(o.flag==='은퇴')finish('자유를 선택한 날')
  else{
  const from=ageAt(s.gender,s.college),q=s.turn<3?(s.turn+1)*4:12+Math.floor((s.turn-2)*((60-from)*4-12)/25)
@@ -187,6 +239,11 @@ export function careerStep(s,i,r=Math.random){
  }
  record.pay=t.salary
  if(t.rk>s.rk)record.promotion=t.co===2?'프로 책임 등급 '+(t.rk+1):title(s)+' → '+title(t)
+ if(s.journey&&s.ph==='story'){
+  record.company=employers[s.co];record.policy=plans[s.policy]
+  record.notes=o.notes
+  if(s.co!==t.co&&t.co!=null)record.move=employers[s.co]+' → '+employers[t.co]
+ }
  if(t.salary!==s.salary&&t.co!==null)record.change=(s.co===null?'첫 연봉':(s.co===t.co?'':firms[s.co]+' ')+money(s.salary)+' →')+' '+(s.co===t.co?'':firms[t.co]+' ')+money(t.salary)+' 원'
  return t
 }

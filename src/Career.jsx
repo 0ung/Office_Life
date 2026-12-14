@@ -1,3 +1,7 @@
+import {Stats,Location,Move,Plans} from './Guide.jsx'
+import {policies,modifiers,employers} from './rules.mjs'
+import {assignment} from './assignment.mjs'
+import {pathInfo} from './paths.mjs'
 import Finale from './Finale.jsx'
 import {Audit,Deal} from './Challenge.jsx'
 import {useState,useEffect,useRef} from 'react'
@@ -20,11 +24,12 @@ function Entry({sync,local}){
  const input=useRef()
  function begin(college){
  if(!name.trim()){input.current.focus();input.current.reportValidity();return}
- sync({op:'start',edition:13,name:name.trim(),gender:g,college})
+ sync({op:'start',edition:15,name:name.trim(),gender:g,college})
  }
  return <section className="enroll">
  <div className="intro"><div><em>나의 첫 출근</em><h2>이번 생은<br/><mark>정년까지!</mark></h2><p>첫 직장부터 60세까지,<br/>당신의 선택이 커리어를 만듭니다.</p></div><Office s={{gender:g}}/></div>
  <div className="entryForm">
+ {<button className="try14" onClick={()=>sync({op:'offer'})}>▶ 이직 제안부터 체험하기<small>잔류 · 이직 · 현 직장과 연봉 재협상</small></button>}
  {<button className="try14" onClick={()=>sync({op:'try'})}>▶  3년 차 사건부터 체험하기 <small>후배의 견적서 · 300만 원이 걸린 실수</small></button>}
  <div className="fields"><label>이름<input ref={input} placeholder="이름을 입력하세요" maxLength="12" required pattern=".*\S.*" value={name} onChange={e=>N(e.target.value)}/></label>
  <div>성별<div className="sex">{['남성','여성'].map((x,i)=><button key={x} aria-pressed={(g==='M')===!i} onClick={()=>G(i?'F':'M')}>{x}</button>)}</div></div></div>
@@ -36,26 +41,27 @@ function Entry({sync,local}){
  </button>)}</div></div></section>
 }
 function Profile({s}){
- return <section className="profile13"><Office s={s}/>
- <div className="info13"><div className="who"><b>{s.name}</b><span>{s.co!==null?firms[s.co]+' · '+jobs[s.job]+' '+title(s):s.ph==='school'?'대학교 '+(s.age-s.origin+1)+'학년':'구직 중'}</span></div>
+ return <section className="profile13"><Office s={s}/>{s.journey&&s.co!=null&&<Location s={s}/>}
+ <div className="info13"><div className="who"><b>{s.name}</b><span>{s.journey&&s.co!=null?'총 경력 '+(s.age-ageAt(s.gender,s.college)+1)+'년 차':s.co!==null?firms[s.co]+' · '+jobs[s.job]+' '+title(s):s.ph==='school'?'대학교 '+(s.age-s.origin+1)+'학년':'구직 중'}</span></div>
  <div className="fin">{[['자산',s.cash],['연봉',s.salary],['성과',s.perf]].map(([k,v],i)=><div key={k}>{k}<b>{fmt(v)}{i!==2?'만':''}</b></div>)}</div>
  <div className="meters">{['hp','pro','social','stress'].map((k,i)=>{
  const risk=k==='stress'?s[k]>=90:k==='hp'&&s[k]<=10
  return <div key={k}><div className={risk?'loss':''}>{amounts[k]}{risk?' ⚠ 위험':''}<b>{s[k]}</b></div>
  <div className="track"><div style={{width:s[k]+'%',background:['#119578','#366be0','#9658c5','#e45c50'][i]}}/></div></div>
- })}</div>{s.ph==='story'&&s.rk<9&&<div className="goal14"><div><b>다음 승진</b>성과 {30*((s.meritRank||0)+1)-s.perf}점 남음</div><progress max="30" value={s.perf%30}/></div>}</div></section>
+ })}</div>{s.journey&&s.ph==='story'&&<Stats s={s}/>}{s.ph==='story'&&s.rk<9&&<div className="goal14"><div><b>다음 승진</b>성과 {30*((s.meritRank||0)+1)-s.perf}점 남음</div><progress max="30" value={s.perf%30}/></div>}</div></section>
 }
 function Choice({o,i,s,choose}){
+ if(s.journey&&s.ph==='story'&&o.co!=null&&s.co!==o.co)return <Move s={s} o={o} choose={()=>choose(i)}/>
  return <button className={"option13 "+(o.risk?"bold14":o.flag==="공동 수상"?"ally14":"")} onClick={()=>choose(i)}>
  <span className="letter">{o.risk?"⚡":o.flag==="공동 수상"?"★":String.fromCharCode(65+i)}</span><div><b>{o.text}</b>
  <div className="impacts">{Object.entries(o.e).map(([k,v])=>v?<span key={k} className={(k==='stress'?v>0:v<0)?'loss':'gain'}>{amounts[k]} {v>0?'+':''}{fmt(v)}{['cash','salary'].includes(k)?'만':''}</span>:null)}
  {s.ph==='story'&&i===0&&o.flag==='승진'&&<span className="gain">승진</span>}{o.cost&&<small>{o.cost}</small>}
  {o.e.hp<0&&s.hp+o.e.hp<=10&&<span className="loss">⚠ 체력 위험</span>}
- {o.e.stress>0&&s.stress+o.e.stress>=90&&<span className="loss">⚠ 스트레스 위험</span>}</div></div>
+ {o.e.stress>0&&s.stress+o.e.stress>=90&&<span className="loss">⚠ 스트레스 위험</span>}</div>{o.notes?.length>0&&<small className="why16">{o.notes.join(" · ")}</small>}</div>
  </button>
 }
 function Moment({r}){
- return <div className="moment"><b>{r.age}세 · {r.name}</b><p>{r.pick}</p>{r.change&&<strong>{r.change}</strong>}<span className="gain">{r.gain}</span> · {r.loss}</div>
+ return <div className="moment"><b>{r.age}세 · {r.name}</b>{r.company&&<small>{r.move||r.company} · {r.policy}</small>}<p>{r.pick}</p>{r.change&&<strong>{r.change}</strong>}<span className="gain">{r.gain}</span> · {r.loss}</div>
 }
 export default function Career({s,sync,busy,local=false}){
  const [panel,P]=useState(''),[large,L]=useState(false)
@@ -65,8 +71,11 @@ export default function Career({s,sync,busy,local=false}){
  const reset=()=>{P('');sync({op:'reset'})}
  const toggle=x=>P(panel===x?'':x)
  const playing=s?.ph==='story'
- const audit=playing&&s.turn===2&&s.deck
+ const audit=playing&&s.deck?.[s.turn]===2
+ const path=playing&&s.journey?pathInfo(s):null
+ const task=playing&&s.deck?.[s.turn]==='mission'?assignment(s):null
  const negotiation=opts?.some(x=>x.bet)
+ const mode=panel==='방침'
  const menu=['기록','도감','설정']
  return <div id="career" className={large?'large':''} inert={busy} aria-busy={busy}>
  <div className="mast"><h1><span className="logo13"><Icon/></span>직장인 키우기</h1>
@@ -74,23 +83,38 @@ export default function Career({s,sync,busy,local=false}){
  {!s?<Entry sync={sync} local={local}/>:s.ph==='end'&&!panel?<Finale s={s} reset={reset} review={()=>P('기록')}/>:<>
  <div className="timeline"><b>{s.age}세 · {1+(s.m-1)/3}분기</b><progress value={s.age-s.origin+(s.m-1)/12} max={60-s.origin}/><span>60세</span></div>
  <div className={'play13 '+(playing?'compact':'')}><div><Profile s={s}/>
- {playing&&<button className="policy13" onClick={()=>toggle('방침')}><span>현재 방침</span><b>{plans[s.policy]}</b><small>변경 ›</small></button>}
+ {path&&<div className="path15">
+ <div><b>{path.job} · {path.ability}</b><b>{path.resource} · {path.level}</b></div>
+ {path.project&&<p>대표 과제 · {path.project}</p>}
+ </div>}
+ {path&&<button className="way16" aria-expanded={mode} onClick={()=>toggle('방침')}><span>일하는 방식 · {plans[s.policy]} <b>{mode?'닫기':'변경 ›'}</b></span><small>{policies[s.policy]}</small></button>}
+ {playing&&!path&&<button className="policy13" onClick={()=>toggle('방침')}><span>현재 방침</span><b>{plans[s.policy]}</b><small>변경 ›</small></button>}
  </div>
  <section className="decision">
- {panel?<><button className="back13" onClick={()=>P('')}>← 돌아가기</button><h2>{panel}</h2>
+ {panel?<><button className="back13" onClick={()=>P('')}>← 돌아가기</button><h2>{mode?'일하는 방식':panel}</h2>
+ {panel==='기록'&&path&&<div className="moment"><b>근무 이력</b>{s.pathLog.map((v,i)=><p key={i}>{v.age}세 · {employers[v.co]} {i===s.pathLog.length-1?'(현재)':''}</p>)}</div>}
  {panel==='기록'&&(s.history.length?s.history.map((r,i)=><Moment key={i} r={r}/>):'아직 선택 기록이 없습니다.')}
- {panel==='도감'&&<><p>이번 인생에서 얻은 경험과 인연</p>{s.flags.length?[...new Set(s.flags)].map(f=><div key={f} className="moment">◆ {f}</div>):<p>선택을 통해 인연과 경험을 쌓아 보세요.</p>}</>}
+ {panel==='도감'&&<><p>이번 인생에서 얻은 경험과 인연</p>{s.pathLog?.map((v,i)=><p key={i}>{v.age}세 · {firms[v.co]} {jobs[s.job]}</p>)}{s.flags.length?[...new Set(s.flags)].map(f=><div key={f} className="moment">◆ {f}</div>):<p>선택을 통해 인연과 경험을 쌓아 보세요.</p>}</>}
  {panel==='설정'&&<><button className="option13" onClick={()=>L(!large)}>글자 크기 · {large?'크게':'보통'} ↔</button><p>초기화하면 지금까지의 진행이 지워집니다.</p><button className="option13 loss" onClick={()=>confirm('이번 인생을 초기화할까요?')&&reset()}>게임 초기화</button></>}
- {panel==='방침'&&plans.map((v,i)=><button key={i} className="option13" aria-pressed={s.policy===i} onClick={()=>choose(100+i)}>{v}</button>)}
+ {mode&&path&&<Plans s={s} choose={choose}/>}
+ {mode&&!path&&plans.map((v,i)=><button key={i} className="option13" aria-pressed={s.policy===i} onClick={()=>choose(100+i)}>{v}</button>)}
  </>:<div key={s.history.length} className="reveal13">
+ {last?.move&&<div className="moved16">이직 완료 · {last.move} · {last.quarters}분기 경과</div>}
  {last?.reply&&<div className="reaction14" role="status"><strong>{last.promotion?'★ 승진 확정':last.pick}</strong><p>{last.reply}</p><b>{last.change||last.delta}</b></div>}
  {last&&!last.reply&&s.ph!=='end'&&<div className="outcome" role="status">{last.quarters?'지난 '+last.quarters+'분기 · ':''}{[last.promotion,last.change].filter(Boolean).join(' · ')||last.delta||last.pick}</div>}
- <em>{{school:'대학 생활',hire:'채용 결과',plan:'입사 첫날',story:'커리어 선택',end:'인생 결산'}[s.ph]}{playing?'  /  '+(s.age-ageAt(s.gender,s.college)+1)+'년 차':''}</em>
+ <em>{{school:'대학 생활',hire:'채용 결과',plan:'입사 첫날',story:path?jobs[s.job]+' · '+firms[s.co]:'커리어 선택',end:'인생 결산'}[s.ph]}{playing?'  /  '+(s.age-ageAt(s.gender,s.college)+1)+'년 차':''}</em>
  <h2>{name}</h2><p>{body}</p>
- {audit?<Audit s={s} choose={choose}/>:<>
- {s.turn===3&&playing&&s.caseFile&&<div className="chat14"><span>팀장</span><p>발표는 내가 할게. 자넨 뒤에서 화면 좀 넘겨 줘.</p></div>}
- {negotiation&&<Deal opts={opts} choose={choose} s={s}/>}
- {opts.map((o,i)=>!o.bet&&<Choice key={i} {...{o,i,s,choose}}/>)}</>}
+ {task?<div className="sheet14 test15"><div>{task.label}<small>정답 +400만 · 오답 스트레스 +7</small></div>
+ <div>{task.headers.map(x=><b key={x}>{x}</b>)}</div>
+ {task.rows.map((row,i)=><button key={row.name} onClick={()=>choose(i)}><b>{row.name}</b><span>{row.x}</span><b>{row.y}</b></button>)}
+ {opts.slice(3).map((o,i)=><button className="skip15" key={i} onClick={()=>choose(i+3)}>{o.text}</button>)}
+ </div>:audit?<Audit s={s} choose={choose}/>:<>
+ {playing&&s.deck?.[s.turn]===3&&s.caseFile&&<div className="chat14"><span>팀장</span><p>발표는 내가 할게. 자넨 뒤에서 화면 좀 넘겨 줘.</p></div>}
+ {opts.map((o,i)=>o.co!=null&&!o.bet&&<Choice key={i} {...{o,i,s,choose}}/>)}
+ {opts.map((o,i)=>o.co==null&&!o.bet&&<Choice key={i} {...{o,i,s,choose}}/>)}
+ {negotiation&&<details className="guide16"><summary>현 직장에 연봉 역제안하기 · 이직 안 함</summary>
+ {path&&<small>현재 사회성 {s.social} · 역제안 확률 계산에 +{modifiers(s).talk}%p 반영</small>}
+ <Deal opts={opts} choose={choose} s={s}/></details>}</>}
  {s.ph==='end'&&<><p>연봉 {fmt(s.salary)}만 원 · 자산 {fmt(s.cash)}만 원</p>{s.peak&&<><h3>가장 큰 갈림길</h3><Moment r={s.peak}/></>}<button className="option13" onClick={reset}>새 인생 시작 →</button></>}
  </div>}
  </section></div>

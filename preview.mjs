@@ -4,13 +4,13 @@ const contents=`
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import Career from './src/Career.jsx'
-import {careerStep,newCareer} from './src/career.mjs'
+import {careerStep,startJourney,tryJourney} from './src/career.mjs'
 import './src/art.js'
-const key='career-r14-preview'
+const key='career-r16-preview'
 function Preview(){
  const [s,set]=useState(()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}})
  function sync(cmd){
-  const state=cmd.op==='try'?[2,0,0,1].reduce((s,i)=>careerStep(s,i),newCareer('김하루','M',false)):cmd.op==='start'?newCareer(cmd.name,cmd.gender,cmd.college):cmd.op==='choose'?careerStep(s,cmd.choice):null
+  const state=cmd.op==='offer'?[3,0,1,1,1].reduce((x,i)=>careerStep(x,i),tryJourney()):cmd.op==='try'?tryJourney():cmd.op==='start'?startJourney(cmd.name,cmd.gender,cmd.college):cmd.op==='choose'?careerStep(s,cmd.choice):null
   try{localStorage.setItem(key,JSON.stringify(state))}catch{alert('저장할 수 없는 환경입니다. 창을 닫으면 기록이 사라집니다.')}
   set(state)
  }

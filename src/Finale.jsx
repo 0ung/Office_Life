@@ -1,3 +1,4 @@
+import {pathEnding} from './paths.mjs'
 import {useEffect,useRef} from 'react'
 import {title,jobs,firms} from './engine.mjs'
 function sunset(canvas,s){
@@ -52,11 +53,12 @@ export default function Finale({s,reset,review}){
  const junior=has('후배의 신뢰')
  const status=retired? has('다시 만난 지우')?'내 후배가 내 상사가 됐다':has('공로상')?'명예의 전당에 남은 이름':has('주 4일제')?'금요일을 되찾은 사람':has('판권 계약')?'첫 주문이 만든 두 번째 월급':s.rk===9?'사원증을 반납한 대표님':junior?'둘이 걷는 마지막 퇴근길':has('협상의 달인')?'내 몸값은 내가 정했다':s.perf>=180?'회사의 전설이 퇴근합니다':s.pro>=80?'마지막까지 현역':s.social>=75?'내 송별회엔 빈자리가 없었다':'내일은 알람이 없다':s.result
  const quote=has('다시 만난 지우')?['지우 본부장','제 첫 출근 날엔 선배가 저를 기다려 주셨죠. 선배의 마지막 출근 날엔 제가 먼저 와 있고 싶었어요.']:junior?['후배 지우','그날 견적서, 선배가 혼자 고쳤으면 전 아직도 숫자가 무서웠을 거예요. 오늘은 제가 집까지 모셔다드릴게요.']:has('동기의 신뢰')?['입사 동기 민서','첫날 내 보고서 같이 고쳐 준 거 기억해? 내일 점심은 회사 앞 말고 바닷가에서 먹자.']:has('창업')?['첫 고객','대표님, 첫 주문서 보냈습니다. 이제 제 전화 직접 받으시는 거죠?']:['미래의 나',retired?'매일 같은 시간에 지나던 다리인데 오늘 처음으로 노을을 끝까지 봤다.':'잠시 멈추고 나니 내가 놓쳤던 것들이 보이기 시작했다.']
+ const ending=pathEnding(s)
  const top=s.peak
  return <section className="final14"><div className="portrait14"><canvas ref={ref} width="352" height="140" aria-label="강변 노을 아래 마지막 퇴근길"/>
- <div><small>{retired?'정년퇴직 성공':s.age+'세 · 인생 결산'}</small><h2>{status}</h2><p>{s.name} · {s.co===null?s.result:firms[s.co]+' '+jobs[s.job]+' '+title(s)}</p></div></div>
+ <div><small>{retired?'정년퇴직 성공':s.age+'세 · 인생 결산'}</small><h2>{ending?.[0]||status}</h2><p>{s.name} · {s.co===null?s.result:firms[s.co]+' '+jobs[s.job]+' '+title(s)}</p></div></div>
  <div className="totals14">{[['최종 자산',money(s.cash)],['최고 연봉',money(Math.max(s.salary,...s.history.map(r=>r.pay||0)))],['누적 성과',s.perf+'점']].map(([k,v])=><div key={k}>{k}<b>{v}</b></div>)}</div>
- <div className="story14"><div><strong>✉  {quote[0]}의 편지</strong><p>“{quote[1]}”</p></div>
+ <div className="story14"><div><strong>✉  {ending?.[1]||quote[0]}의 편지</strong><p>“{ending?.[2]||quote[1]}”</p></div>
  {top&&<div><strong>{top.age}세 · {top.name}</strong><p>{top.pick}</p><b className="gain">{top.change||top.gain}</b><p className="loss">{top.loss}</p></div>}</div>
  <div className="again14"><button onClick={review}>내 선택 돌아보기</button><button onClick={reset}>다른 인생 살기 →</button></div>
  </section>

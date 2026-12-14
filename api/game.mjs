@@ -1,4 +1,4 @@
-import {careerStep,newCareer,scene} from '../src/career.mjs'
+import {careerStep,newCareer,scene,startJourney,tryJourney} from '../src/career.mjs'
 import {available} from '../src/engine.mjs'
 import {create,advance,upgrade,permitted} from '../src/monthly.mjs'
 import {randomUUID} from 'node:crypto'
@@ -49,7 +49,7 @@ function columns(s){
 export async function play(db,user,cmd){
  const query=async(sql,values)=>(await db.query(sql,values))[0]
  const reject=status=>{throw Object.assign(new Error('request'),{status})}
- if(cmd?.op==='try'||cmd?.op==='start'||cmd?.op==='import')
+ if(cmd?.op==='offer'||cmd?.op==='try'||cmd?.op==='start'||cmd?.op==='import')
   await query('INSERT INTO players(auth_subject) VALUES (?) ON DUPLICATE KEY UPDATE id=id',[user])
  const [p]=await query('SELECT id,active_run FROM players WHERE auth_subject=? FOR UPDATE',[user])
  const [row]=p?.active_run?await query('SELECT revision,snapshot FROM runs WHERE id=? AND player_id=?',[p.active_run,p.id]):[]
@@ -59,8 +59,9 @@ export async function play(db,user,cmd){
  if(cmd.id!==current.id||cmd.rev!==current.rev)reject(409)
  if(!old){
   let s
-  if(cmd.op==='try')s=[2,0,0,1].reduce((state,i)=>careerStep(state,i),newCareer('김하루','M',false))
-  else if(cmd.op==='start'&&profile(cmd))s=(cmd.edition===13?newCareer:create)(cmd.name.trim(),cmd.gender,cmd.college)
+  if(cmd.op==='offer')s=[3,0,1,1,1].reduce((state,i)=>careerStep(state,i),tryJourney())
+  else if(cmd.op==='try')s=tryJourney()
+  else if(cmd.op==='start'&&profile(cmd))s=(cmd.edition===15?startJourney:cmd.edition===13?newCareer:create)(cmd.name.trim(),cmd.gender,cmd.college)
   else if(cmd.op==='import'&&validSave(cmd.state))s=upgrade({...cmd.state,acquired:cmd.state.version?cmd.state.acquired:{}})
   else reject(400)
   const {insertId:id}=await query('INSERT INTO runs SET ?', {player_id:p.id,...columns(s)})
