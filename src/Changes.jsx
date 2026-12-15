@@ -7,7 +7,8 @@ export function Delta({from,to,stat,label=false}){
  if(!diff)return null
  const bad=stat==='stress'?diff>0:diff<0
  const a=grade(from.perf),b=grade(to.perf)
- const value=['hp','pro','social','stress'].includes(stat)?from[stat]+' → '+to[stat]:stat==='perf'?(a===b?(bad?'하락':'상승'):a+' → '+b):
+ if(['hp','pro','social','stress'].includes(stat))return <span className="delta17 pair17">{label?amounts[stat]+' ':''}{from[stat]} → <span className={bad?'worse17':'better17'}>{to[stat]}</span></span>
+ const value=stat==='perf'?(a===b?(bad?'하락':'상승'):a+' → '+b):
  (diff>0?'+':'')+diff.toLocaleString('ko-KR')+(['cash','salary'].includes(stat)?'만':'')
  return <span className={'delta17 '+(bad?'minus17':'plus17')}>{label?amounts[stat]+' ':''}{value}</span>
 }

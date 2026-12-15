@@ -271,3 +271,7 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
 }
 #career .track{position:relative}
 #career .track i{position:absolute;inset-block:0;background:repeating-linear-gradient(120deg,#182745 0 2px,#ffda86 2px 4px)}
+#career .delta17.pair17{background:transparent;color:var(--ink);font-weight:500;white-space:nowrap}
+#career .pair17 .worse17{color:#cc251e;font-weight:800}
+#career .pair17 .better17{color:#007451;font-weight:800}
+#career .meters .pair17{padding:0;font-size:.94em}
