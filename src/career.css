@@ -251,7 +251,7 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
 #career .meters>div>div:first-child{gap:3px;flex-wrap:wrap}
 #career .meters b{display:flex;align-items:center;gap:3px}
 #career .delta17{display:inline-block;padding:2px 5px;border-radius:4px;line-height:1.35;font-weight:800;font-size:.87em}
-#career .meters .delta17{font-size:.72em}
+#career .meters .delta17{font-size:.84em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #career .plus17{color:#06644e;background:#d8f9eb}
 #career .minus17{color:#ad291e;background:#ffe3db}
 #career .changes17{margin:0 0 10px;line-height:1.5}

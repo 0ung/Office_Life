@@ -51,7 +51,7 @@ function Profile({s,from,preview}){
  const risk=k==='stress'?s[k]>=90:k==='hp'&&s[k]<=10
  const target=preview||s
  const start=preview?s:from
- return <div key={k} style={{color:["#007451","#2455bb","#803aab","#c03b26"][i]}}><div className={risk?'loss':''}>{amounts[k]}{risk?' ⚠ 위험':''}<b>{s[k]}<Delta stat={k} from={start} to={target}/></b></div>
+ return <div key={k} style={{color:["#007451","#2455bb","#803aab","#c03b26"][i]}}><div className={risk?'loss':''}>{amounts[k]}{risk?' ⚠ 위험':''}<b>{start&&start[k]!==target[k]?<Delta stat={k} from={start} to={target}/>:s[k]}</b></div>
  <div className="track"><div style={{width:s[k]+'%',background:['#119578','#366be0','#9658c5','#e45c50'][i]}}/>{preview&&s[k]!==target[k]&&<i style={{left:Math.min(s[k],target[k])+'%',width:Math.abs(s[k]-target[k])+'%'}}/>}</div></div>
  })}</div>{preview&&<div className="hint17">빗금 · 선택 시 예상 변화</div>}{s.journey&&s.ph==='story'&&<Stats s={s}/>}{s.ph==='story'&&s.rk<9&&<div className="goal14">성과 등급　D → C → B → A → S</div>}</div></section>
 }
