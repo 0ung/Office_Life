@@ -33,6 +33,14 @@ export function effects(s,o,index){
   e.salary=(e.salary||0)+Math.round(s.salary*(raise+extra)/100)
   notes.push('기본 인상 '+o.e.salary+'만 + 사회성 '+raise+'%'+(extra?' + 이직 준비 8%':''))
  }
+ if(s.workload&&s.age>=30&&!o.bet){
+  if(o.co!=null&&o.co!==s.co){
+   e.stress=(e.stress||0)-16
+   e.hp=(e.hp||0)+6
+  }else if(!(e.hp>0)){
+   e.hp=(e.hp||0)-(s.age>=45?9:6)
+  }
+ }
  for(const k of ['hp','pro','social','stress'])if(e[k])e[k]=Math.max(-s[k],Math.min(100-s[k],e[k]))
  return {...o,e,notes}
 }

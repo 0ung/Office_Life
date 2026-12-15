@@ -31,7 +31,7 @@ export function odds(s){
  return Math.min(90,32+Math.floor(s.perf/4)+Math.floor(s.social/5)+(s.flags.includes('공동 수상')?12:0))
 }
 export function counter(s,level=1){
- const amount=Math.round(s.salary*(.24+.08*level))
+ const amount=Math.round(s.salary*(.30+.10*level))
  const success=Math.max(10,Math.min(95,odds(s)+15-level*15))
- return {text:'제안서를 돌려주고 더 부른다',cost:'성공 '+success+'% · 연봉 +'+amount+'만 / 실패 시 인상 없음, 스트레스 +10',e:{},bet:amount,success}
+ return {text:'제안서를 돌려주고 더 부른다',cost:'성공 '+success+'% · 연봉 +'+amount+'만 / 실패 시 인상 없음, 스트레스 +18',e:{},bet:amount,success}
 }

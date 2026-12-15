@@ -18,14 +18,14 @@ export function Stats({s}){
  const m=modifiers(s)
  return <details className="guide16">
  <summary>내 능력치가 어디에 쓰이나요?</summary>
- <p><b>체력 {s.hp}</b> · 10 이하 위험, 0이면 번아웃</p>
+ <p><b>체력 {s.hp}</b> · 10 이하 위험, 0이면 번아웃{s.workload?' · 30세와 45세부터 업무 부담이 커져요. 연차나 이직으로 회복할 수 있어요.':''}</p>
  <p><b>전문성 {s.pro}</b> · 높을수록 성과가 더 빨리 쌓입니다.</p>
  <p><b>사회성 {s.social}</b> · 이직 시 현재 연봉의 {m.raise}% 추가, 역제안 확률 계산에 +{m.talk}%p<br/>10점마다 연봉 1%, 5점마다 협상 확률 1%p가 붙어요. 최종 확률에는 상한이 있어요.</p>
  <p><b>스트레스 {s.stress}</b> · {m.fatigue?'성과 획득 감소':'현재 감점 없음'}<br/>70부터 불리하고 90부터 더 크게 줄어듭니다. 100이면 번아웃입니다.</p>
  <p>전문성·사회성이 80 이상이면 같은 방식으로 연속 성장할 수 없어요. 90 이상에서 활용 기회를 넘기면 연말에 3점 감소합니다.</p>
  </details>
 }
-export function Move({s,o,choose,events}){
+export function Move({s,o,choose}){
  const next={...s,co:o.co}
  const a=pathInfo(s),b=pathInfo(next)
  const pay=s.salary+o.e.salary
@@ -36,10 +36,9 @@ export function Move({s,o,choose,events}){
  <span>{money(i?pay:s.salary)} 원</span>
  <small>{i?b.resource:a.resource} {i?b.level:a.level}</small>
  </div>)}</div>
- <p>{o.notes?.join(' · ')}</p>
+
  <p>전 직장의 {a.resource} 기록은 남고 새 회사에서는 {b.resource} 점수를 쌓아요. 일하는 방식은 유지됩니다.</p>
- <button {...events} onClick={choose}>이직 확정 · {(s.names||employers)[o.co]} · 연봉 +{money(o.e.salary)}{o.e.stress?' / 스트레스 +'+o.e.stress:''}</button>
- {s.stress+o.e.stress>=100&&<strong className="loss">⚠ 이직하면 번아웃으로 종료됩니다.</strong>}
+ <button className="row18" onClick={choose}>이직 확정 · {(s.names||employers)[o.co]}</button>
  </section>
 }
 export function Plans({s,choose}){

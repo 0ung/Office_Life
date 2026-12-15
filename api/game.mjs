@@ -61,7 +61,7 @@ export async function play(db,user,cmd){
   let s
   if(cmd.op==='offer')s=[3,0,1,1,1].reduce((state,i)=>careerStep(state,i),tryJourney())
   else if(cmd.op==='try')s=tryJourney()
-  else if(cmd.op==='start'&&cmd.edition===16&&profile(cmd)&&int(cmd.job,4))s=finalJourney(cmd.name.trim(),cmd.gender,cmd.college,cmd.job)
+  else if(cmd.op==='start'&&cmd.edition===16&&profile(cmd)&&int(cmd.job,4))s=finalJourney(cmd.name.trim(),cmd.gender,cmd.college,cmd.job,Math.random,cmd.workload===true)
   else if(cmd.op==='start'&&profile(cmd))s=(cmd.edition===15?startJourney:cmd.edition===13?newCareer:create)(cmd.name.trim(),cmd.gender,cmd.college)
   else if(cmd.op==='import'&&validSave(cmd.state))s=upgrade({...cmd.state,acquired:cmd.state.version?cmd.state.acquired:{}})
   else reject(400)

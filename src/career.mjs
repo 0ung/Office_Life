@@ -1,5 +1,5 @@
 import {prepare,extra,grade} from './finalRules.mjs'
-export function finalJourney(name,g,c,j,r=Math.random){return prepare(startJourney(name,g,c,r),j,r)}
+export function finalJourney(name,g,c,j,r=Math.random,workload=true){return prepare(startJourney(name,g,c,r),j,r,workload)}
 import {effects,policies,employers} from './rules.mjs'
 import {journey,pathScene,applyPath,pathInfo} from './paths.mjs'
 import {jobs} from './engine.mjs'
@@ -71,11 +71,24 @@ export function scene(s){
  if(!s.journey)return [name,body,choices]
  if(s.ph==='plan')return [name,'하나를 정하면 계속 적용됩니다. 진행 중에도 시간 소모 없이 바꿀 수 있어요.',choices.map((o,i)=>({...o,cost:policies[i]}))]
  if(s.ph!=='story')return [name,body,choices]
- return [name,body,choices.map((o,i)=>effects(s,o,i))]
+ if(s.workload&&(s.hp<=25||s.stress>=78)&&!choices.some(o=>o.e.hp>0&&o.e.stress<0)&&s.deck[s.turn]!==2){
+  const rest={text:'이번 일은 넘기고 연차를 쓴다',e:{hp:13,stress:-16},reply:'알람을 끄고 푹 잤다. 밀린 일은 팀에서 나눠 맡았다.'}
+  if(s.deck[s.turn]==='pitch')rest.project={...choices[0].project}
+  if(s.deck[s.turn]==='test')rest.resolved=false
+  choices.push(rest)
+ }
+ const intro=s.turn===2?'새로 들어온 후배 지우와 처음 일하는 날이다. ':''
+ return [name,intro+body,choices.map((o,i)=>effects(s,o,i))]
 }
 function rawScene(s){
  const option=(text,e={},cost='',flag='')=>({text,e,cost,flag})
- if(s.ph==='school'&&s.names)return extra(s,'school')
+ if(s.ph==='school'&&s.names){
+  const year=s.age-s.origin
+  const campus=extra(s,'school')
+  if(!s.campus?.[year])return campus
+  const actions=['전공 실습에 집중한다','아르바이트로 목돈을 모은다','동아리와 팀 활동에 참여한다']
+  return [...collegeTopics[year],campus[2].map((o,i)=>({...o,text:actions[i]||o.text}))]
+ }
  if(s.ph==='school'){
  const [name,body]=collegeTopics[s.age-s.origin]
  return [name,body,[option('전공 실습에 집중한다',{pro:7,hp:-4}),option('동아리와 팀 활동에 참여한다',{social:7,stress:4}),option('아르바이트로 목돈을 모은다',{cash:250,hp:-6})]]
@@ -183,16 +196,22 @@ export function careerStep(s,i,r=Math.random){
  const [name,,list]=scene(s),o=list[i]
  if(!o)return s
  const t=structuredClone(s)
+ if(s.advance){
+  o.e.cash=(o.e.cash||0)+s.advance
+  o.reply=[o.reply,'출장비 300만 원을 돌려받았다.'].filter(Boolean).join(' ')
+  delete t.advance
+ }
+ if(o.advance)t.advance=300
  if(o.file)t.caseFile=o.file
  if(o.bet||o.risk){
   const ok=r()*100<(o.risk?.chance??o.success)
   if(ok){
    if(o.bet)o.e.salary=o.bet
-   else o.e.cash=o.risk.stake
+   else o.e.cash=(s.advance||0)+o.risk.stake
    o.reply=o.bet?'“그 금액에 맞춰 드리겠습니다.” 새 연봉 계약서가 도착했다.':'승부가 통했다. 특별 성과급이 입금됐다!'
    o.flag=o.bet?'협상의 달인':'특별 성과급'
   }else{
-   o.e.stress=o.bet?10:12
+   o.e.stress=o.bet?18:12
    o.reply=o.bet?'“올해는 여기까지죠.” 인상안이 철회됐다.':'결과가 기대에 못 미쳤다. 다음 보고는 내가 맡는다.'
   }
   o.cost=ok?'확정 보상 대신 도전':'확정 보상 포기'
@@ -215,7 +234,7 @@ export function careerStep(s,i,r=Math.random){
  else{
  if(!t.peak||record.weight>t.peak.weight)t.peak=record
  if(o.flag==='승진')t.rk=Math.min(9,t.rk+1)
- if(t.perf>=30*((t.meritRank||0)+1)&&t.rk<9&&t.hp>0&&t.stress<100&& !['은퇴','창업'].includes(o.flag)){
+ if(!o.bet&&t.perf>=30*((t.meritRank||0)+1)&&t.rk<9&&t.hp>0&&t.stress<100&& !['은퇴','창업'].includes(o.flag)){
   t.meritRank=(t.meritRank||0)+1
   if(t.rk===s.rk)t.rk++
   t.salary+=300

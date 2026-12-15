@@ -108,10 +108,10 @@ export default function Finale({s,reset,review}){
  useEffect(()=>{paint(ref.current,s,heading);remember('엔딩도감',[heading])},[s,heading])
  const top=s.peak
  return <section className="final14"><div className="portrait14"><canvas ref={ref} width="352" height="140" aria-label={heading}/>
- <div><small>{retired?'정년퇴직 성공':s.age+'세 · 인생 결산'}</small><h2>{ending?.[0]||status}</h2><p>{s.name} · {s.co===null?s.result:firms[s.co]+' '+jobs[s.job]+' '+title(s)}</p></div></div>
+ <div><small>{retired?'60세 · 정년퇴직 성공':s.age+'세 · 인생 결산'}</small><h2>{ending?.[0]||status}</h2><p>{s.name} · {s.co===null?s.result:firms[s.co]+' '+jobs[s.job]+' '+title(s)}</p></div></div>
  <div className="totals14">{[['최종 자산',money(s.cash)],['최고 연봉',money(Math.max(s.salary,...s.history.map(r=>r.pay||0)))],['누적 성과',grade(s.perf)]].map(([k,v])=><div key={k}>{k}<b>{v}</b></div>)}</div>
  <div className="story14"><div><strong>✉  {ending?.[1]||quote[0]}의 편지</strong><p>“{ending?.[2]||quote[1]}”</p></div>
- {top&&<div><strong>{top.age}세 · {top.name}</strong><p>{top.pick}</p><b className="gain">{top.change||clean(top.gain)}</b><p className="loss">{clean(top.loss)}</p></div>}</div>
+ {top&&<div><strong>지난 선택 · {top.age}세 · {top.name}</strong><p>{top.pick}</p><b className="gain">{top.change||clean(top.gain)}</b><p className="loss">{clean(top.loss)}</p></div>}</div>
  <div className="again14"><button onClick={review}>내 선택 돌아보기</button><button onClick={reset}>다른 인생 살기 →</button></div>
  </section>
 }

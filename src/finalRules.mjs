@@ -28,7 +28,7 @@ const campus=[
  ['방학은 한 번뿐','교수님과 선배가 동시에 연락했다.','연구실에 들어간다','현장 실습비를 받는다','후배 멘토단을 꾸린다'],
  ['졸업 직전','이력서에 채울 마지막 한 줄을 정하자.','졸업작품을 출품한다','과외 학생을 늘린다','졸업 전시를 총괄한다']
 ]
-export function prepare(s,job,r){
+export function prepare(s,job,r,workload=true){
  s.job=job;s.assignments.fill(job)
  const pick=a=>a[Math.floor(r()*a.length)]
  s.names=['상회','산업','랩','정밀','그룹','글로벌','공사'].map(x=>pick(['한울','가람','도담','아람','해솔','하늬','누리','이룸'])+pick(['빛','원','온','숲','별','진'])+x)
@@ -37,6 +37,10 @@ export function prepare(s,job,r){
  s.deck[3]=n<2?3:'hear'
  s.deck[/^w/.test(s.deck[5])?5:6]='life'+Math.floor(r()*outside.length)
  s.deck[s.deck.findIndex((v,i)=>i>=12&&i<=14&&/^w/.test(v))]='meeting'
+ if(!workload)return s
+ s.workload=true
+ if(r()<.5)s.deck[s.deck.findIndex((v,i)=>i>=17&&i<=19&&/^w/.test(v))]='expense'
+ if(s.college)s.campus=campus.map(()=>r()<.5)
  return s
 }
 export function extra(s,k){
@@ -61,7 +65,15 @@ export function extra(s,k){
  }
  if(/^life/.test(k)){
  const [a,b,x,y,z,flag,reply]=outside[+k.slice(4)]
- return [a,b,[o(x,{social:4,stress:5},'',{reply:'단톡방이 잠깐 조용해졌다. 누군가 웃음을 터뜨렸다.'}),o(y,{hp:5,stress:-4},'',{reply:'오늘은 여기까지. 휴대폰을 주머니에 넣었다.'}),o(z,{hp:-3},'',{flag,reply})]]
+ const dinner=k==='life1'
+ return [a,b,[o(x,{social:4,stress:5},'',{reply:'단톡방이 잠깐 조용해졌다. 누군가 웃음을 터뜨렸다.'}),o(y,{hp:5,stress:-4,...(dinner?{social:-3}:{})},'',{reply:'오늘은 여기까지. 휴대폰을 주머니에 넣었다.'}),o(z,{hp:-3,...(dinner?{social:-2}:{})},'',{flag,reply})]]
+ }
+ if(k==='expense'){
+  const enough=s.cash>=300
+  return ['퇴직금보다 비싼 부탁','거래처가 결제를 미뤘다. 팀장이 묻는다. “이번 출장비 300만 원만 먼저 긁어 줄 수 있죠?”'+(enough?'':' 지금은 먼저 결제할 돈이 부족하다.'),[
+   ...(enough?[o('내 카드로 먼저 결제한다',{cash:-300,perf:12,stress:7},'',{advance:true,reply:'승인 문자와 함께 출장 일정이 확정됐다. 경리팀은 다음 결산에 돌려주겠다고 했다.'})]:[]),
+   o('회사 카드가 올 때까지 일정을 미룬다',{perf:-4,stress:-6},'',{reply:'다음 주로 예약을 옮겼다. 팀장이 직접 법인 카드를 받아 왔다.'}),
+   o('경리팀에 선지급을 요청한다',{social:4,hp:-6},'',{reply:'증빙을 다시 챙겨 보냈다. 출발 직전에 회사에서 입금했다.'})]]
  }
  if(k==='meeting'){
  const flag=outside.find(row=>s.flags.includes(row[5]))?.[5]
