@@ -11,4 +11,4 @@ site/index.html을 브라우저로 열면 설치 없이 실행된다. 게임 올
 
 ## 개발
 
-Node.js에서 이 폴더로 이동해 npm ci 후 node build.cjs를 실행하면 저장소의 site/index.html이 생성된다. hub.html, hub.css, hub.js는 대시보드, mini.html은 미니게임, page.html과 draw.js 및 game.js는 틀린그림찾기, Sunset-Tower.html은 제공받은 노을 타워 원본이다. Jua.ttf는 OFL.txt를 따르며 ZIP 처리에 fflate를 사용한다.
+Node.js에서 이 폴더로 이동해 npm ci 후 node build.cjs를 실행하면 저장소의 site/index.html이 생성된다. hub.html, hub.css, hub.js는 대시보드, nyam.html, Sunset-Tower.html, Capital-Quiz.html은 제공받은 세 게임의 원본이다. Jua.ttf는 OFL.txt를 따르며 ZIP 처리에 fflate를 사용한다.
