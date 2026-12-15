@@ -5,7 +5,7 @@ const mix=a=>{
  return a
 }
 const fail=()=>{throw Object.assign(new Error('quiz'),{status:400})}
-export async function capital(pool,cmd,secret=process.env.DB_PASSWORD){
+export async function capital(pool,cmd,secret=process.env.CAPITAL_SIGNING_KEY){
  const sign=s=>createHmac('sha256',secret).update('capital-v1:'+s).digest('base64url')
  function pack(s){
   const encoded=Buffer.from(JSON.stringify(s)).toString('base64url')
