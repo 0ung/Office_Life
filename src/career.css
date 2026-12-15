@@ -184,11 +184,18 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
 #career .test15>*{grid-template-columns:1.5fr 1fr 1fr}
 #career .test15 .skip15{display:block;text-align:center;background:#edf2fc}
 #career .test15>div:first-child{flex-wrap:wrap;gap:6px}
-#career .location16{padding:14px 18px;background:#1b315b;color:white}
-#career .location16 div,#career .way16 span{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-#career .location16 strong{font-size:1.35em}
-#career .location16 span{color:#ffdf82}
-#career .location16 b{font-weight:500;font-size:.9em}
+#career .profileHead16{display:flow-root;background:#edf1f8}
+#career .businessCard16{position:relative;min-width:0;margin:13px 14px;padding:12px 15px 10px;background:#fff;border:1px solid #d5dfef;border-radius:5px;box-shadow:0 2px 5px #18274512;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;color:#182745}
+#career .businessCard16::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#234cbc}
+#career .cardCompany16,#career .cardRole16,#career .way16 span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#career .way16 span{gap:8px;justify-content:space-between}
+#career .cardCompany16{font-size:.85em;font-weight:800;color:#234682}
+#career .cardCompany16 i{display:block;width:9px;height:9px;flex:none;background:#234cbc;box-shadow:3px 3px 0 #aac3f4;margin-right:4px}
+#career .businessCard16 small{color:#52617b;font-size:.81em;font-weight:600;margin:0 0 0 auto}
+#career .cardName16{display:block;font-size:1.48em;line-height:1.2;margin-top:9px}
+#career .cardRole16{margin-top:5px;font-size:.9em;justify-content:space-between}
+#career .cardRole16 b{font-weight:700}
+#career .profileHead16+.info13 .fin{margin-top:0;border-top:0;padding-top:0}
 #career .guide16{margin-top:13px;border-top:1px solid #ced7e8;padding-top:10px;font-size:.9em}
 #career .guide16 summary{cursor:pointer;color:#204bb3;font-weight:bold}
 #career .guide16 p{margin-top:9px}
@@ -207,10 +214,11 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
 #career .move16 button,#career .moved16{margin-top:10px;background:#234cbc;color:white;text-align:center;padding:12px;border-radius:8px}
 #career .moved16{margin:0 0 10px}
 @media(max-width:820px){
- #career .compact:has(.location16) .profile13 canvas{height:79px}
- #career .compact .location16{padding:9px 12px 9px 25%;min-height:79px}
- #career .compact:has(.location16) .who,#career .compact:has(.location16) .fin{margin-left:0}
- #career .compact:has(.location16) .who{font-size:.84em}
+ #career .compact .profileHead16{display:grid;grid-template-columns:22% minmax(0,1fr);align-items:stretch}
+ #career .compact .profileHead16 canvas{position:static;width:100%;height:100%;min-height:92px;object-fit:cover}
+ #career .compact .businessCard16{margin:7px;padding:8px 10px}
+ #career .compact .cardName16{margin-top:5px;font-size:1.35em}
+ #career .compact .profileHead16+.info13 .fin{margin-left:0}
  #career .compact .guide16{margin-top:7px;padding-top:6px}
  #career .move16{padding:10px}
 }

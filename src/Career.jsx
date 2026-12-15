@@ -1,6 +1,6 @@
 import {grade,clean} from './finalRules.mjs'
 import {Archive,Previous,remember} from './Archive.jsx'
-import {Stats,Location,Move,Plans} from './Guide.jsx'
+import {Stats,BusinessCard,Move,Plans} from './Guide.jsx'
 import {policies,modifiers,employers} from './rules.mjs'
 import {assignment} from './assignment.mjs'
 import {pathInfo} from './paths.mjs'
@@ -43,8 +43,9 @@ function Entry({sync,local,large,L}){
  </button>)}</div><Archive large={large} L={L}/></div></section>
 }
 function Profile({s}){
- return <section className="profile13"><Office s={s}/>{s.journey&&s.co!=null&&<Location s={s}/>}
- <div className="info13"><div className="who"><b>{s.name}</b><span>{s.journey&&s.co!=null?'총 경력 '+(s.age-ageAt(s.gender,s.college)+1)+'년 차':s.co!==null?firms[s.co]+' · '+jobs[s.job]+' '+title(s):s.ph==='school'?'대학교 '+(s.age-s.origin+1)+'학년':'구직 중'}</span></div>
+ const employed=s.co!=null
+ return <section className="profile13"><div className={employed?'profileHead16':undefined}><Office s={s}/>{employed&&<BusinessCard s={s}/>}</div>
+ <div className="info13">{!employed&&<div className="who"><b>{s.name}</b><span>{s.ph==='school'?'대학교 '+(s.age-s.origin+1)+'학년':'구직 중'}</span></div>}
  <div className="fin">{[['자산',s.cash],['연봉',s.salary],['성과',s.perf]].map(([k,v],i)=><div key={k}>{k}<b>{i===2?grade(v):fmt(v)}{i!==2?'만':''}</b></div>)}</div>
  <div className="meters">{['hp','pro','social','stress'].map((k,i)=>{
  const risk=k==='stress'?s[k]>=90:k==='hp'&&s[k]<=10

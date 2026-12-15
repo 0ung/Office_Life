@@ -3,11 +3,14 @@ import {firms,jobs,title} from './engine.mjs'
 import {pathInfo} from './paths.mjs'
 import {plans} from './career.mjs'
 const money=x=>x.toLocaleString('ko-KR')+'만'
-export function Location({s}){
- const since=s.pathLog.at(-1)?.age??s.age
- return <div className="location16">
- <div><strong>{(s.names||employers)[s.co]}</strong> <span>{firms[s.co]}</span></div>
- <div>{jobs[s.job]} · {title(s)} <b>현 직장 {s.age-since+1}년 차</b></div>
+export function BusinessCard({s}){
+ const company=s.names?.[s.co]||employers[s.co]
+ const since=s.pathLog?.at(-1)?.age
+ const role=s.job===4?'구매':jobs[s.job]
+ return <div className="businessCard16">
+ <div className="cardCompany16"><i aria-hidden="true"/><span>{company}</span><small>{firms[s.co]}</small></div>
+ <strong className="cardName16">{s.name}</strong>
+ <div className="cardRole16"><span>{role} <b>{title(s)}</b></span>{since!=null&&<small>현 직장 {s.age-since+1}년 차</small>}</div>
  </div>
 }
 export function Stats({s}){
