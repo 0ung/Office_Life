@@ -1,3 +1,5 @@
+import {Changes,Delta} from './Changes.jsx'
+import {careerStep} from './career.mjs'
 import {grade,clean} from './finalRules.mjs'
 import {Archive,Previous,remember} from './Archive.jsx'
 import {Stats,BusinessCard,Move,Plans} from './Guide.jsx'
@@ -35,27 +37,31 @@ function Entry({sync,local,large,L}){
  {<button className="try14" onClick={()=>sync({op:'offer'})}>▶ 이직 제안부터 체험하기<small>잔류 · 이직 · 현 직장과 연봉 재협상</small></button>}
  <div className="fields"><label>이름<input ref={input} placeholder="이름을 입력하세요" maxLength="12" required pattern=".*\S.*" value={name} onChange={e=>N(e.target.value)}/></label>
  <div>성별<div className="sex">{['남성','여성'].map((x,i)=><button key={x} aria-pressed={(g==='M')===!i} onClick={()=>G(i?'F':'M')}>{x}</button>)}</div></div></div>
- <h3>지원 직무</h3><div className="jobs16">{jobs.map((x,i)=><button key={x} aria-pressed={job===i} onClick={()=>J(i)}>{i===4?"구매":x}</button>)}</div><h3>어떤 길로 시작할까요?</h3>
+ <div className="entryCard17"><BusinessCard s={{name:name.trim(),job}}/><div><h3>지원 직무</h3><div className="jobs16">{jobs.map((x,i)=><button key={x} aria-pressed={job===i} onClick={()=>J(i)}>{i===4?"구매":x}</button>)}</div></div></div><h3>어떤 길로 시작할까요?</h3>
  <div className="routes">{[false,true].map(c=><button key={String(c)} onClick={()=>begin(c)}>
  <div><b>{c?'대학 진학':'바로 취업'}</b><small>{ageAt(g,c)}세 구직</small></div>
  <p>{c?'4년 동안 역량을 쌓고 높은 연봉에 도전해요.':'먼저 월급을 모으고 작은 사업을 시험해요.'}</p>
  <span>{c?'넓은 채용 기회 · 높은 초봉':'초기 자산 1,200만 · 현장 경험'} <b>→</b></span>
  </button>)}</div><Archive large={large} L={L}/></div></section>
 }
-function Profile({s}){
- const employed=s.co!=null
- return <section className="profile13"><div className={employed?'profileHead16':undefined}><Office s={s}/>{employed&&<BusinessCard s={s}/>}</div>
- <div className="info13">{!employed&&<div className="who"><b>{s.name}</b><span>{s.ph==='school'?'대학교 '+(s.age-s.origin+1)+'학년':'구직 중'}</span></div>}
- <div className="fin">{[['자산',s.cash],['연봉',s.salary],['성과',s.perf]].map(([k,v],i)=><div key={k}>{k}<b>{i===2?grade(v):fmt(v)}{i!==2?'만':''}</b></div>)}</div>
- <div className="meters">{['hp','pro','social','stress'].map((k,i)=>{
+function Profile({s,from,preview}){
+ return <section className="profile13"><div className="profileHead16"><Office s={s}/><BusinessCard s={s}/></div>
+ <div className="info13"><div className="fin">{[['자산',s.cash],['연봉',s.salary],['성과',s.perf]].map(([k,v],i)=><div key={k}>{k}<b>{i===2?grade(v):fmt(v)}{i!==2?'만':''}</b></div>)}</div>
+ <div className={"meters"+(preview?" forecast17":"")}>{['hp','pro','social','stress'].map((k,i)=>{
  const risk=k==='stress'?s[k]>=90:k==='hp'&&s[k]<=10
- return <div key={k} style={{color:["#007451","#2455bb","#803aab","#c03b26"][i]}}><div className={risk?'loss':''}>{amounts[k]}{risk?' ⚠ 위험':''}<b>{s[k]}</b></div>
- <div className="track"><div style={{width:s[k]+'%',background:['#119578','#366be0','#9658c5','#e45c50'][i]}}/></div></div>
- })}</div>{s.journey&&s.ph==='story'&&<Stats s={s}/>}{s.ph==='story'&&s.rk<9&&<div className="goal14">성과 등급　D → C → B → A → S</div>}</div></section>
+ const target=preview||s
+ const start=preview?s:from
+ return <div key={k} style={{color:["#007451","#2455bb","#803aab","#c03b26"][i]}}><div className={risk?'loss':''}>{amounts[k]}{risk?' ⚠ 위험':''}<b>{s[k]}<Delta stat={k} from={start} to={target}/></b></div>
+ <div className="track"><div style={{width:s[k]+'%',background:['#119578','#366be0','#9658c5','#e45c50'][i]}}/>{preview&&s[k]!==target[k]&&<i style={{left:Math.min(s[k],target[k])+'%',width:Math.abs(s[k]-target[k])+'%'}}/>}</div></div>
+ })}</div>{preview&&<div className="hint17">빗금 · 선택 시 예상 변화</div>}{s.journey&&s.ph==='story'&&<Stats s={s}/>}{s.ph==='story'&&s.rk<9&&<div className="goal14">성과 등급　D → C → B → A → S</div>}</div></section>
 }
-function Choice({o,i,s,choose}){
- if(s.journey&&s.ph==='story'&&o.co!=null&&s.co!==o.co)return <Move s={s} o={o} choose={()=>choose(i)}/>
- return <button className={"option13 "+(o.risk?"bold14":o.flag==="공동 수상"?"ally14":"")} onClick={()=>choose(i)}>
+function Choice({o,i,s,choose,show}){
+ const hovered=useRef(false)
+ const predict=()=>{if(matchMedia('(min-width:821px)').matches&&!o.risk&&!o.bet&&['story','school'].includes(s.ph))show(careerStep(s,i))}
+ const clear=()=>{hovered.current=false;show(null)}
+ const events={onPointerMove:e=>{if(e.pointerType==='mouse'&&!hovered.current){hovered.current=true;predict()}},onPointerLeave:clear,onFocus:e=>{if(e.target.matches(":focus-visible"))predict()},onBlur:clear}
+ if(s.journey&&s.ph==='story'&&o.co!=null&&s.co!==o.co)return <Move events={events} s={s} o={o} choose={()=>choose(i)}/>
+ return <button {...events} className={"option13 "+(o.risk?"bold14":o.flag==="공동 수상"?"ally14":"")} onClick={()=>choose(i)}>
  <div><b>{o.text}</b>
  <div className="impacts">{Object.entries(o.e).map(([k,v])=>k==='perf'?<span key={k} className={v<0?'loss':'gain'}>{grade(s.perf)!==grade(s.perf+v)?'성과 '+grade(s.perf)+' → '+grade(s.perf+v):v>0?'성과 상승':v<0?'성과 하락':''}</span>:v?<span key={k} className={(k==='stress'?v>0:v<0)?'loss':'gain'}>{amounts[k]} {v>0?'+':''}{fmt(v)}{['cash','salary'].includes(k)?'만':''}</span>:null)}
  {s.ph==='story'&&i===0&&o.flag==='승진'&&<span className="gain">승진</span>}{o.cost&&<small>{o.cost}</small>}
@@ -70,9 +76,13 @@ export default function Career({s,sync,busy,local=false}){
  const [panel,P]=useState(''),[large,L]=useState(()=>{try{return localStorage.getItem('office-big')==='true'}catch{return false}})
  const [name,body,opts]=s?scene(s):[]
  const last=s?.history[0]
- const choose=choice=>{P('');sync({op:'choose',choice})}
- const reset=()=>{P('');sync({op:'reset'})}
- const toggle=x=>P(panel===x?'':x)
+ const [before,saveBefore]=useState(null)
+ const [preview,update]=useState(null)
+ const show=update
+ const from=before&&s&&before.history.length+1===s.history.length?before:null
+ const choose=choice=>{saveBefore(choice<100?s:null);update(null);P('');sync({op:'choose',choice})}
+ const reset=()=>{saveBefore(null);update(null);P('');sync({op:'reset'})}
+ const toggle=x=>{update(null);P(panel===x?'':x)}
  const playing=s?.ph==='story'
  const audit=playing&&s.deck?.[s.turn]===2
  const path=playing&&s.journey?pathInfo(s):null
@@ -86,9 +96,9 @@ export default function Career({s,sync,busy,local=false}){
  return <div id="career" className={large?'large':''} inert={busy} aria-busy={busy}>
  <div className="mast"><h1><span className="logo13"><Icon/></span>직장인 키우기</h1>
  {s?<div className="menu">{menu.map(x=><button key={x} aria-pressed={x===panel} onClick={()=>toggle(x)}>{x}</button>)}</div>:<span className="target">목표 · 60세 정년퇴직</span>}</div>
- {!s?<Entry sync={sync} local={local} large={large} L={L}/>:s.ph==='end'&&!panel?<Finale s={s} reset={reset} review={()=>P('기록')}/>:<>
+ {!s?<Entry sync={sync} local={local} large={large} L={L}/>:s.ph==='end'&&!panel?<><Changes from={from} to={s}/><Finale s={s} reset={reset} review={()=>P('기록')}/></>:<>
  <div className="timeline"><b>{s.age}세 · {1+(s.m-1)/3}분기</b><progress value={s.age-s.origin+(s.m-1)/12} max={60-s.origin}/><span>60세</span></div>
- <div className={'play13 '+(playing?'compact':'')}><div><Profile s={s}/>
+ <div className={'play13 '+(playing?'compact':'')}><div><Profile s={s} from={from} preview={preview}/>
  {path&&<div className="path15">
  <div><b>{path.job} · {path.ability}</b><b>{path.resource} · {path.level}</b></div>
  {path.project&&<p>대표 과제 · {path.project}</p>}
@@ -105,7 +115,7 @@ export default function Career({s,sync,busy,local=false}){
  {mode&&path&&<Plans s={s} choose={choose}/>}
  {mode&&!path&&plans.map((v,i)=><button key={i} className="option13" aria-pressed={s.policy===i} onClick={()=>choose(100+i)}>{v}</button>)}
  </>:<div key={s.history.length} className="reveal13">
- {last&&<Previous r={last}/>}
+ <Changes from={from} to={s}/>{last&&<Previous r={last}/>}
  <em>{{school:'대학 생활',hire:'채용 결과',plan:'입사 첫날',story:path?jobs[s.job]+' · '+firms[s.co]:'커리어 선택',end:'인생 결산'}[s.ph]}{playing?'  /  '+(s.age-ageAt(s.gender,s.college)+1)+'년 차':''}</em>
  <h2 className={playing?"minor16":""}>{name}</h2><p className={playing?"lead16":""}>{body}</p>
  {task?<div className="sheet14 test15"><div>{task.label}<small>정답 +{quiz?300:400}만 · 오답 스트레스 +7</small></div>
@@ -114,8 +124,8 @@ export default function Career({s,sync,busy,local=false}){
  {opts.slice(3).map((o,i)=><button className="skip15" key={i} onClick={()=>choose(i+3)}>{o.text}</button>)}
  </div>:audit?<Audit s={s} choose={choose}/>:<>
  {playing&&s.deck?.[s.turn]===3&&s.caseFile&&<div className="chat14"><span>팀장</span><p>발표는 내가 할게. 자넨 뒤에서 화면 좀 넘겨 줘.</p></div>}
- {opts.map((o,i)=>o.co!=null&&!o.bet&&<Choice key={i} {...{o,i,s,choose}}/>)}
- {opts.map((o,i)=>o.co==null&&!o.bet&&<Choice key={i} {...{o,i,s,choose}}/>)}
+ {opts.map((o,i)=>o.co!=null&&!o.bet&&<Choice key={i} {...{o,i,s,choose,show}}/>)}
+ {opts.map((o,i)=>o.co==null&&!o.bet&&<Choice key={i} {...{o,i,s,choose,show}}/>)}
  {negotiation&&<details className="guide16"><summary>현 직장에 연봉 역제안하기 · 이직 안 함</summary>
  {path&&<small>현재 사회성 {s.social} · 역제안 확률 계산에 +{modifiers(s).talk}%p 반영</small>}
  <Deal opts={opts} choose={choose} s={s}/></details>}</>}

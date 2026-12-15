@@ -236,3 +236,38 @@ body:has(#career){background:#e8ecf4;background-image:linear-gradient(#dce2ee 1p
 #career .previous p{font-size:.93em;margin:6px 0}
 #career .meters .danger{color:#af1428}
 @media(max-width:820px){#career .routes button{flex:auto}#career .archive{display:flex;gap:6px}}
+
+#career .entryCard17{display:grid;grid-template-columns: minmax(240px,38%) 1fr;gap:24px;align-items:center;margin:20px 0}
+#career .entryCard17 h3{margin:0 0 10px}
+#career .entryCard17 .businessCard16{margin:0}
+#career .businessCard16{color:white;background:linear-gradient(135deg,transparent 78%,#ffffff12 78% 83%,transparent 83% 88%,#ffffff0e 88%),linear-gradient(117deg,#142a55 40%,#244da0);border:1px solid #142a55;border-radius:10px;box-shadow:0 4px 0 #0d2046,0 7px 11px #192c5324;padding:15px 18px;margin:14px 14px 19px;isolation:isolate}
+#career .businessCard16:before{width:5px;background:#ffc55b}
+
+#career .cardCompany16{color:#ffda86;font-size:.9em}
+#career .cardCompany16 i{background:#ffcc69;box-shadow:3px 3px #b68038}
+#career .businessCard16 small{color:#d8e6ff}
+#career .cardName16{margin:12px 0 8px;letter-spacing:.06em}
+#career .cardRole16{border-top:1px solid #ffffff4d;padding-top:6px}
+#career .meters>div>div:first-child{gap:3px;flex-wrap:wrap}
+#career .meters b{display:flex;align-items:center;gap:3px}
+#career .delta17{display:inline-block;padding:2px 5px;border-radius:4px;line-height:1.35;font-weight:800;font-size:.87em}
+#career .meters .delta17{font-size:.72em}
+#career .plus17{color:#06644e;background:#d8f9eb}
+#career .minus17{color:#ad291e;background:#ffe3db}
+#career .changes17{margin:0 0 10px;line-height:1.5}
+#career .changes17 strong{font-size:.82em;color:#42526b}
+#career .changes17>div{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+#career .forecast17 .delta17{outline:1px dashed currentColor}
+#career .hint17{font-size:.8em;color:#41537a;margin-top:4px}
+@media(prefers-reduced-motion:no-preference){
+ #career .track>div{transition:width .5s ease-out}
+ #career .changes17 .delta17{animation:rise .35s ease-out}
+}
+@media(max-width:690px){
+ #career .entryCard17{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:14px 0}
+ #career .entryCard17 .businessCard16{padding:10px 15px}
+ #career .cardName16{font-size:1.25em;margin:6px 0}
+ #career .compact .businessCard16{margin-bottom:11px}
+}
+#career .track{position:relative}
+#career .track i{position:absolute;inset-block:0;background:repeating-linear-gradient(120deg,#182745 0 2px,#ffda86 2px 4px)}

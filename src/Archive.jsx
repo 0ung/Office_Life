@@ -15,8 +15,8 @@ export function Archive({large,L}){
 }
 export function Previous({r}){
  const grade=r.before&&r.before!==r.after?'성과 '+r.before+' → '+r.after:''
- const summary=r.move||r.promotion||r.change||grade||r.reply||r.delta||r.pick
+ const summary=r.move||r.promotion||r.change||grade||r.reply||r.pick||r.delta
  return <details className="previous"><summary>{r.quarters?'지난 '+r.quarters+'분기 · ':''}{clean(summary)}</summary>
  <p>{r.pick}</p>
- {[r.reply,r.change,grade,r.delta].filter(x=>x&&x!==summary).map((x,i)=><p key={i}>{clean(x)}</p>)}</details>
+ {[r.reply,r.change,grade,r.delta].filter(x=>x&&x!==summary).map((x,i)=><p key={i}>{x===r.delta?'선택 자체의 효과 · ':''}{clean(x)}</p>)}</details>
 }

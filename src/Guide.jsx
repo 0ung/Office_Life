@@ -4,13 +4,14 @@ import {pathInfo} from './paths.mjs'
 import {plans} from './career.mjs'
 const money=x=>x.toLocaleString('ko-KR')+'만'
 export function BusinessCard({s}){
- const company=s.names?.[s.co]||employers[s.co]
- const since=s.pathLog?.at(-1)?.age
+ const employed=s.co!=null,school=s.ph==='school'
+ const company=employed?(s.names?.[s.co]||employers[s.co]):school?'대학교 '+(s.age-s.origin+1)+'학년':s.ph==='hire'?'첫 직장 선택':'나의 첫 명함'
+ const since=employed?s.pathLog?.at(-1)?.age:null
  const role=s.job===4?'구매':jobs[s.job]
- return <div className="businessCard16">
- <div className="cardCompany16"><i aria-hidden="true"/><span>{company}</span><small>{firms[s.co]}</small></div>
- <strong className="cardName16">{s.name}</strong>
- <div className="cardRole16"><span>{role} <b>{title(s)}</b></span>{since!=null&&<small>현 직장 {s.age-since+1}년 차</small>}</div>
+ return <div className="businessCard16" aria-label="내 명함">
+ <div className="cardCompany16"><i aria-hidden="true"/><span>{company}</span><small>{employed?firms[s.co]:school?'재학 중':'입사 준비'}</small></div>
+ <strong className="cardName16">{s.name||'이름을 입력하세요'}</strong>
+ <div className="cardRole16"><span>{role} <b>{employed?title(s):'지원자'}</b></span>{since!=null&&<small>현 직장 {s.age-since+1}년 차</small>}</div>
  </div>
 }
 export function Stats({s}){
@@ -24,7 +25,7 @@ export function Stats({s}){
  <p>전문성·사회성이 80 이상이면 같은 방식으로 연속 성장할 수 없어요. 90 이상에서 활용 기회를 넘기면 연말에 3점 감소합니다.</p>
  </details>
 }
-export function Move({s,o,choose}){
+export function Move({s,o,choose,events}){
  const next={...s,co:o.co}
  const a=pathInfo(s),b=pathInfo(next)
  const pay=s.salary+o.e.salary
@@ -37,7 +38,7 @@ export function Move({s,o,choose}){
  </div>)}</div>
  <p>{o.notes?.join(' · ')}</p>
  <p>전 직장의 {a.resource} 기록은 남고 새 회사에서는 {b.resource} 점수를 쌓아요. 일하는 방식은 유지됩니다.</p>
- <button onClick={choose}>이직 확정 · {(s.names||employers)[o.co]} · 연봉 +{money(o.e.salary)}{o.e.stress?' / 스트레스 +'+o.e.stress:''}</button>
+ <button {...events} onClick={choose}>이직 확정 · {(s.names||employers)[o.co]} · 연봉 +{money(o.e.salary)}{o.e.stress?' / 스트레스 +'+o.e.stress:''}</button>
  {s.stress+o.e.stress>=100&&<strong className="loss">⚠ 이직하면 번아웃으로 종료됩니다.</strong>}
  </section>
 }

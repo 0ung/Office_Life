@@ -6,7 +6,7 @@ import {createRoot} from 'react-dom/client'
 import Career from './src/Career.jsx'
 import {careerStep,finalJourney,tryJourney} from './src/career.mjs'
 import './src/art.js'
-const key='career-final16-preview'
+const key=${JSON.stringify(process.argv[2]?.endsWith('Office-Life-r16.html')?'career-r16-preview':'career-final16-preview')}
 function Preview(){
  const [s,set]=useState(()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}})
  function sync(cmd){
