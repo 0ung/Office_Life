@@ -18,5 +18,5 @@ function Preview(){
 }
 createRoot(document.getElementById('root')).render(<Preview/>)`
 const {outputFiles:[js]}=await build({stdin:{contents,loader:'jsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,write:false,minify:true,legalComments:'inline'})
-const html=readFileSync('site/index.html','utf8').replace(/<script>[\s\S]*<\/script>/,()=>'<script>'+js.text+'</script>')
+const html=readFileSync('site/office-life.html','utf8').replace(/<script>[\s\S]*<\/script>/,()=>'<script>'+js.text+'</script>')
 writeFileSync(process.argv[2]||'career-preview.html',html)

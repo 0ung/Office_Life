@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>쏙쏙 오락실</title>
+<style>@font-face{font-family:Jua;src:url(data:font/ttf;base64,FONTDATA)}/*CSS*/</style>
+<body><aside id="side">
+<button id="brand"><span id="mascot"></span>쏙쏙<span>오락실</span></button>
+<nav id="pages"></nav>
+<h3>장르별 게임</h3><nav id="genres"></nav>
+<div id="sidefoot"><div id="shelf"></div><button id="addside" data-icon="upload">게임 추가하기</button><small>이 브라우저에 저장돼요</small></div></aside>
+<button id="shade" aria-label="메뉴 닫기" hidden></button>
+<main><header><button id="menu" data-icon="menu" aria-label="메뉴 열기"></button><h1 id="heading">게임 홈</h1>
+<label id="search" data-icon="search"><input id="query" type="search" placeholder="게임 이름이나 장르 검색" aria-label="게임 검색"></label>
+<button class="primary" id="upload" data-icon="plus">게임 올리기</button></header>
+<section id="hero"><div id="vista"></div><div id="caption"><small>오늘의 추천 게임</small><h2>노을 타워</h2><p>노을이 지기 전에 하늘 높이 쌓아 봐요!</p><button id="playhero" data-icon="play">바로 놀기</button></div>
+<div id="slider"><button id="prev" aria-label="이전 추천" data-icon="left"></button><span id="pos"></span><button id="next" aria-label="다음 추천" data-icon="right"></button></div></section>
+<div id="bar"><h2 id="title"></h2><select id="order" aria-label="정렬"><option>추천순</option><option>많이 한 순</option><option>이름순</option><option>최근 추가순</option></select></div>
+<div id="grid"></div><p id="empty" hidden></p>
+</main>
+<dialog id="uploader"><form id="form"><div class="row"><h2>게임 올리기</h2><button type="button" data-icon="x" aria-label="닫기" id="cancel"></button></div>
+<label id="drop"><span data-icon="upload"></span><b id="filename">파일을 놓거나 눌러서 선택하세요</b><small>HTML 또는 ZIP · 최대 20MB</small><input type="file" id="file" accept=".html,.htm,.zip"></label>
+<p>인터넷 없이 실행되는 HTML을 올려 주세요. ZIP은 HTML 한 개 또는 index.html과 그림·CSS·JS를 함께 넣어 주세요.</p>
+<label>게임 이름<input id="nickname" maxlength="35" placeholder="게임 이름을 입력해 주세요" required></label>
+<label>장르<select id="kind"></select></label>
+<label>대표 그림 (선택)<input id="cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<small>신뢰하는 게임만 올려 주세요. 이 브라우저에서만 보이며 사이트 데이터를 지우면 사라집니다.</small>
+<div role="alert" id="err"></div><button class="primary" id="submit">내 게임에 추가</button></form></dialog>
+<dialog id="player"><div id="tools"><button id="exit" data-icon="left">게임 목록</button><strong id="playing"></strong><button aria-label="다시 시작" id="reload" data-icon="refresh"></button><button aria-label="전체 화면" id="full" data-icon="expand"></button></div><div id="frame"></div></dialog>
+<script>/*SCRIPTS*/</script></body></html>

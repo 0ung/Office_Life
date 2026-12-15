@@ -1,0 +1,132 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>노을 타워 · Sunset Stack</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff8ed;background:#272754;font-family:"Malgun Gothic",sans-serif;overflow:hidden;text-align:center}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{pointer-events:none;max-width:560px;margin:auto}
+header{display:flex;align-items:center;gap:9px;padding: max(18px,env(safe-area-inset-top)) 18px 0}
+button,.best{color:inherit;background:#201c4770;border:1px solid #fff3;border-radius:30px;font:700 15px sans-serif;display:flex;gap:8px;align-items:center;justify-content:center;height:44px;min-width:44px;backdrop-filter:blur(8px)}
+button{cursor:pointer;pointer-events:auto}button:hover{filter:brightness(1.15)}button:active{transform:translateY(3px)}
+.best{margin-right:auto;padding:0 16px;font-size:13px;font-weight:700}.best b{font:800 18px Arial}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#intro,#hud{position:absolute;top:max(72px,13%);width:100%;text-shadow:0 3px 10px #3e234833}
+small{font:bold 12px Arial;letter-spacing:4px;color:#ffe9ac}
+h1{font-size:clamp(40px,min(8vh,15vw),76px);letter-spacing:-.08em;margin:4px 0;font-weight:1000;line-height:1.24;text-shadow:0 5px #703f78,0 8px 24px #56367055}
+#score{font:900 min(10vh,84px)/1 Arial}#combo{font-weight:900;color:#fff4bc;margin-top:6px}
+footer{padding-top:52px;background:linear-gradient(transparent,#211e49c9 36%,#211e49 95%);padding-bottom:max(6vh,env(safe-area-inset-bottom));position:absolute;bottom:0;width:100%;font-size:14px;font-weight:bold;text-shadow:0 2px 4px #211940}
+.cta{margin:14px auto 0;width:min(74vw,272px);height:clamp(46px,7vh,62px);background:linear-gradient(#ffe99d,#ffcb60);box-shadow:0 5px #cc7347,0 12px 30px #271a5066;color:#47273e;font-size:19px;font-weight:900;border:1px solid #fff0ae;border-radius:18px}
+#veil{position:absolute;inset:0;background:#17143277;display:grid;place-items:center;backdrop-filter:blur(5px)}
+article{background:#302957f7;border:1px solid #ffffff40;padding:32px 20px 36px;border-radius:28px;width:min(90%,360px);box-shadow:0 15px 70px #17143255}
+h2{margin:10px 0;font-size:30px}p{line-height:1.8;margin:10px 0 22px;white-space:pre-line}
+[hidden]{display:none!important}
+@media(max-height:540px){#intro,#hud{top:8px}h1{font-size:29px}small{font-size:9px}footer{bottom:0;font-size:12px}.cta{margin-top:5px;height:40px}header{padding:8px}.best{padding:0 7px}#score{font-size:34px}}
+</style>
+<canvas id="sky" aria-label="좌우로 움직이는 층을 아래 건물에 맞춰 쌓으세요"></canvas>
+<main><header><div class="best"><svg viewBox="0 0 24 24" style="color:#ffd574"><path d="M6 4h12v5a6 6 0 0 1-12 0zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 3v5m-5 1h10"/></svg>최고 <b id="best"></b>층</div>
+<button id="sound" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button hidden id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button></header>
+<div id="intro"><small>SUNSET STACK</small><h1>노을 타워</h1></div>
+<div hidden id="hud"><div id="score">0</div><div id="combo"></div></div>
+<footer id="foot">타이밍에 맞춰 탭! 겹친 만큼 쌓여요<button class="cta" id="start">게임 시작　▶</button></footer>
+<div hidden id="veil"><article><small id="tag"></small><h2 id="title"></h2><p id="info"></p><button id="again" class="cta"></button></article></div></main>
+<script>
+const $=id=>document.getElementById(id),can=$('sky'),c=can.getContext('2d'),pi=Math.PI;
+let W,H,U,D,mode='intro',stack,block,cam,fall,particles,points,combo,clock=0,last=0,audio,muted=false,record=0,previous,unlock=0;
+try{record=+localStorage.sunsetBest||0;muted=localStorage.sunsetMute==='1'}catch{}
+$('best').textContent=record
+function icon(){$('wave').setAttribute('d',muted?'M16 9l6 6m0-6l-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');$('sound').ariaLabel=muted?'소리 켜기':'소리 끄기'}
+icon()
+function ready(){try{audio??=new AudioContext();audio.resume()}catch{}}
+function note(n,d=.25,delay=0){if(!audio||muted)return;let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=220*2**(n/12);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.13,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}
+$('sound').onclick=()=>{ready();muted=!muted;icon();try{localStorage.sunsetMute=+muted}catch{}note(12)}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio);U=Math.min(W/390,H/760);can.width=W*D;can.height=H*D}
+onresize=resize;resize()
+const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)}
+function disk(x,y,r,f){c.beginPath();c.arc(x,y,r,0,pi*2);c.fillStyle=f;c.fill()}
+function grad(y,h,colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+const rnd=i=>{let x=Math.sin(i*42.19+7)*16432;return x-Math.floor(x)}
+function background(){
+rect(0,0,W,H,grad(0,H*.79,['#222557','#565199','#b373ac','#ff9988','#ffcd96']))
+for(let i=0;i<90;i++){let x=rnd(i)*W,y=rnd(i+115)*H*.52,r=(.5+rnd(i+55))*U;c.globalAlpha=.6+.32*Math.sin(clock*2+i);disk(x,y,r,'#fffbe8');if(i%9===0){rect(x-4*r,y-.5,8*r,1,'white');rect(x-.5,y-4*r,1,8*r,'white')}}
+c.globalAlpha=1
+let x=W*.76,y=.49*H+Math.min(10,points)*U*3
+for(let r of [86,68,55])disk(x,y,r*U,'#ffdc9722')
+disk(x,y,48*U,grad(y-48*U,96*U,['#fff8be','#ffbc83']))
+for(let i=0;i<17;i++){let a=(rnd(i+121)*W+clock*(3+i%3)*U)%(W+240*U)-120*U,b=(.31+rnd(i+13)*.32)*H
+for(let j=0;j<5;j++)rect(a+j*10*U,b-j*3*U,(104-j*18)*U,3.3*U,'#ffe4cc44')}
+for(let k=0;k<3;k++){
+let w=[29,46,69][k]*U
+for(let i=0;i<W/w;i++){let n=i+k*70,h=(.05+rnd(n)*.21)*H,a=i*w,b=H*(.81+k*.08)-h,f=['#a26391','#654e81','#383665'][k]
+rect(a,b,w+1,H-b,f);rect(a+w*.18,b-7*U,w*.56,9*U,f)
+if(i%4===2){rect(a+w*.5,b-33*U,U,34*U,f);disk(a+w*.5,b-33*U,1.6*U,'#ff9275')}
+for(let j=0;j<h/(12*U);j++)for(let q=0;q<4;q++)if(rnd(n*32+j*9+q)>.56)rect(a+w*(.12+q*.21),b+U*(7+j*12),w*.1,U*4,'#ffcf9377')
+}}
+rect(0,H*.73,W,H*.27,grad(H*.73,H*.27,['#24234a00','#1d1b40']))
+}
+const palette=['#70d8ce','#79b9f5','#ae9aeb','#f4a0c0','#ff987f','#ffc16f']
+function floor(x,y,w,n){
+c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,40);c.clip()
+let color=palette[(n+2)%6]
+rect(0,0,w,40,color);rect(0,5,w,4,'#35285944');rect(0,35,w,5,'#35285966');rect(0,0,w,3,'#fff7d6');rect(0,3,w,2,'#50406a')
+let count=Math.max(1,Math.floor(w/30))
+for(let i=0;i<count;i++){
+let a=w*(i+.5)/count-9
+rect(a-2,12,22,21,'#fff6d577');rect(a,12,18,19,'#433769')
+rect(a+2,14,14,15,rnd(n*17+i)>.32?'#ffe19b':'#7771a9')
+rect(a+8,14,2,15,'#534068');rect(a,18,18,1.5,'#534068');rect(a-2,31,22,2,'#59456a')
+}
+rect(w-5,5,5,35,'#35285933');c.restore()
+}
+function spawn(){let top=stack.at(-1),dir=points%2?-1:1;block={x:dir>0?-184:184-top.w,w:top.w,y:-40*points-132,dir,drop:false}}
+function reset(){points=combo=cam=0;stack=[{x:-84,w:168}];fall=[];particles=[];previous=record;spawn();$('score').textContent=0;$('combo').textContent=''}
+reset()
+function view(state){
+mode=state;let intro=state==='intro',play=state==='play'
+$('intro').hidden=$('foot').hidden=!intro;$('hud').hidden=$('pause').hidden=!play;$('veil').hidden=intro||play
+if(!intro&&!play){let paused=state==='pause'
+$('tag').textContent=paused?'PAUSED':points>previous?'NEW BEST':'GAME OVER'
+$('title').textContent=paused?'잠깐 쉬어 가요':points+'층 완성!'
+$('info').textContent=paused?points+'층까지 쌓았어요':'최고 기록  '+record+'층\n'+(points>previous?'새로운 기록이에요!':'딱 맞추면 블록 크기가 유지돼요.')
+$('again').textContent=paused?'계속하기':'다시 도전';unlock=performance.now()+300}
+}
+function start(){ready();reset();view('play');note(7);note(12,.3,.1)}
+$('start').onclick=start
+$('pause').onclick=()=>view('pause')
+$('again').onclick=()=>{if(performance.now()<unlock)return;mode==='pause'?view('play'):start()}
+function tap(){if(mode==='play'&&!block.drop){block.drop=true;note(-5,.08)}}
+can.onpointerdown=e=>{if(e.button===0)tap()}
+onkeydown=e=>{if(e.repeat)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(mode==='intro')start();else if(mode==='play')tap();else $('again').click()}if(e.code==='Escape'&&['play','pause'].includes(mode))view(mode==='play'?'pause':'play')}
+document.onvisibilitychange=()=>{if(document.hidden&&mode==='play')view('pause')}
+function land(){
+let t=stack.at(-1),d=block.x-t.x,a=Math.abs(d),perfect=a<=Math.min(6,t.w*.32)
+if(a>=t.w){fall.push({...block,v:0});block=null;note(0);note(-5,.4,.14);view('over');return}
+let x=perfect?t.x:Math.max(block.x,t.x),w=perfect?t.w:t.w-a
+if(perfect){combo++;for(let i=0;i<22;i++)particles.push({x:x+w*Math.random(),y:block.y+40,v:Math.random()*150-75,u:-60-Math.random()*140,life:.68});note(12+Math.min(12,combo*2));note(19,.35,.09)}
+else{combo=0;fall.push({x:d>0?t.x+t.w:block.x,y:block.y,w:a,v:0,dir:block.dir});note([0,4,7,9,12][points%5])}
+stack.push({x,w});points++;$('score').textContent=points;$('combo').textContent=perfect?'PERFECT  × '+combo:''
+if(points>record){record=points;$('best').textContent=record;try{localStorage.sunsetBest=record}catch{}}
+spawn()
+}
+function frame(ms){
+let dt=Math.min(.045,(ms-last)/1000);last=ms
+if(mode!=='pause'){
+clock+=dt;cam+=(points*40-cam)*(1-Math.exp(-dt*11))
+if(block){
+if(!block.drop){block.x+=dt*block.dir*(mode==='intro'?69:Math.min(390,117+points*10));if(block.x<-184||block.x+block.w>184){block.x=Math.max(-184,Math.min(block.x,184-block.w));block.dir*=-1}}
+else{block.y+=dt*810;if(block.y>=-40*points-40){block.y=-40*points-40;land()}}
+}
+for(let f of fall){f.v+=dt*1050;f.y+=dt*f.v;f.x+=dt*f.dir*42}
+fall=fall.filter(f=>f.y+cam<480)
+for(let p of particles){p.life-=dt;p.x+=dt*p.v;p.y+=dt*p.u;p.u+=dt*330}
+particles=particles.filter(p=>p.life>0)
+}
+c.setTransform(D,0,0,D,0,0);background();c.translate(W/2,H*.59);c.scale(U,U);c.translate(0,cam)
+for(let i=0;i<12;i++)floor(-84,40+i*40,168,3)
+for(let i=Math.max(0,points-10);i<stack.length;i++)floor(stack[i].x,-40*i,stack[i].w,i)
+for(let f of fall){c.save();c.translate(f.x,f.y);c.rotate(f.dir*f.v*.0015);floor(0,0,f.w,points);c.restore()}
+if(block){if(!block.drop){let t=stack.at(-1);for(let edge of [t.x,t.x+t.w])for(let i=0;i<8;i++)rect(edge-1,-40*points-86+i*11,2,5,'#fffbe88c')}
+floor(block.x,block.y,block.w,points+1)}
+for(let p of particles){c.globalAlpha=p.life/.68;rect(p.x,p.y,4,5,'#fff6ad')}c.globalAlpha=1
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
+
